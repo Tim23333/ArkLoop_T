@@ -11,6 +11,8 @@ import { NewTimelineDialog } from './components/NewTimelineDialog'
 import { SettingsDialog } from './components/SettingsDialog'
 import { OperatorSearchDialog } from './components/OperatorSearchDialog'
 import { ResizeHandles } from './components/ResizeHandles'
+import { MiniOverlay } from './components/MiniOverlay'
+import { ResourceSyncButton } from './components/ResourceSyncButton'
 import { useBackend } from './hooks/useBackend'
 import { useTimelineEditor } from './hooks/useTimelineEditor'
 import { compareActionTime, formatGameTime } from './utils/timeline'
@@ -25,6 +27,9 @@ export default function App() {
     axis: backendAxis,
     state,
     initApp,
+    setAccelerationMode,
+    startResourceSync,
+    getResourceSyncStatus,
     startRecording,
     stopRecording,
     pauseRecording,
@@ -44,6 +49,10 @@ export default function App() {
     setPinnedTimelines,
     getWindowBounds,
     setBounds,
+    beginWindowDrag,
+    setOverlayMode,
+    setOverlayLocked,
+    setOverlayOpacity,
     startPlayback,
     stopPlayback,
     pausePlayback,
@@ -67,6 +76,9 @@ export default function App() {
   // ── init ────────────────────────────────────────────────────
   const [isLoading, setIsLoading] = useState(false)
   const [loadingDone, setLoadingDone] = useState(false)
+  const [runtimeMode, setRuntimeMode] = useState<'cpu' | 'gpu' | null>(null)
+  const [isSwitchingRuntimeMode, setIsSwitchingRuntimeMode] = useState(false)
+  const [runtimeModeFeedback, setRuntimeModeFeedback] = useState<{ message: string; error: boolean } | null>(null)
   const didInit = useRef(false)
 
   useEffect(() => {
@@ -74,7 +86,10 @@ export default function App() {
     didInit.current = true
     setIsLoading(true)
     initApp()
-      .then(() => setLoadingDone(true))
+      .then((result) => {
+        setLoadingDone(true)
+        setRuntimeMode(result.runtime_mode ?? null)
+      })
       .catch(() => {})
       .finally(() => setIsLoading(false))
   }, [api, initApp])
@@ -88,6 +103,7 @@ export default function App() {
 
   // ── map data (for new timeline dialog) ────────
   const [mapList, setMapList] = useState<Array<{ code: string; name: string }>>([])
+  const [resourceRevision, setResourceRevision] = useState(0)
   useEffect(() => {
     if (!api || live) return
     listMaps().then(setMapList).catch(() => {})
@@ -171,52 +187,74 @@ export default function App() {
   const [frameOffset, setFrameOffset] = useState(0)
   const [appendingTo, setAppendingTo] = useState<string>('')
   const [recognizerState, setRecognizerState] = useState<RecognizerState>({})
+  const [isCompactOverlay, setCompactOverlay] = useState(false)
+  const [isOverlayLocked, setOverlayLockedState] = useState(false)
+  const [overlayOpacity, setOverlayOpacityState] = useState(0.82)
+  const [overlayError, setOverlayError] = useState('')
 
-  const handleRecord = useCallback(async () => {
+  const startRecordSession = useCallback(async (resume: boolean) => {
+    const resumeTarget = resume ? selectedTimeline : ''
+    const resumeOffset = resume ? frameOffset : 0
+    if (resume && (!resumeTarget || resumeOffset <= 0)) return
+
     try {
       const mapCode = timelineSettings.map_code ?? '1-7'
-      // Decide append-vs-fresh BEFORE calling backend so the offset is
-      // consistent. If a timeline is loaded and either (a) a previous session
-      // left a non-zero cycle offset or (b) the timeline already has actions,
-      // treat the new recording as a continuation that appends to the same
-      // timeline. This supports the "record after playback" flow where the
-      // user wants to keep adding actions to the existing axis.
-      const isResume = !!selectedTimeline && (frameOffset > 0 || loadedAxis.length > 0)
-      if (isResume) setAppendingTo(selectedTimeline)
-      else setAppendingTo('')
       await startRecording(
         mapCode,
         timelineSettings.max_tick,
-        frameOffset,
-        isResume ? recognizerState : {},
+        resumeOffset,
+        resume ? recognizerState : {},
         timelineSettings.devices,
       )
+      setAppendingTo(resumeTarget)
+      if (!resume) {
+        // The normal Record button is always a fresh session, even when a
+        // pause/manual offset is still visible in the toolbar.
+        setFrameOffset(0)
+        setRecognizerState({})
+      }
       setIsRecording(true)
     } catch (e) {
+      setAppendingTo('')
       console.error(e)
     }
-  }, [startRecording, timelineSettings, frameOffset, selectedTimeline, loadedAxis.length, recognizerState])
+  }, [startRecording, timelineSettings, frameOffset, selectedTimeline, recognizerState])
+
+  const handleRecord = useCallback(() => {
+    void startRecordSession(false)
+  }, [startRecordSession])
+
+  const handleResumeRecord = useCallback(() => {
+    void startRecordSession(true)
+  }, [startRecordSession])
 
   const handleStop = useCallback(async () => {
     try {
       const axis = await stopRecording()
       setIsRecording(false)
       const newActions = axis ?? []
-      if (appendingTo) {
-        // Resume-record flow: silently append into the original timeline.
-        await appendToTimeline(appendingTo, newActions)
-        setLoadedAxis((prev) => [...prev, ...newActions])
-        setAppendingTo('')
-        setFrameOffset(0)
-        setRecognizerState({})
-      } else {
-        setPendingAxis(newActions)
-        setShowSaveDialog(true)
+      const actionsForSave = appendingTo
+        ? [...loadedAxis, ...newActions].sort((a, b) => compareActionTime(a, b))
+        : newActions
+      if (isCompactOverlay) {
+        const result = await setOverlayMode(false)
+        if (!result.ok) {
+          // Still switch the React view so the user is never left without the
+          // save dialog merely because native window restoration failed.
+          setOverlayError(result.error ?? '窗口恢复失败，请保存后重新打开程序')
+        }
+        setCompactOverlay(false)
+        setOverlayLockedState(false)
       }
+      setAppendingTo('')
+      setFrameOffset(0)
+      setRecognizerState({})
+      setPendingAxis(actionsForSave)
+      setShowSaveDialog(true)
     } catch (e) {
       console.error(e)
     }
-  }, [stopRecording, appendingTo, appendToTimeline])
+  }, [stopRecording, appendingTo, isCompactOverlay, setOverlayMode, loadedAxis])
 
   const handlePauseRecord = useCallback(async () => {
     try {
@@ -400,22 +438,6 @@ export default function App() {
 
   // ── playback state ───────────────────────────────────────────
   const [isPlaying, setIsPlaying] = useState(false)
-  const [autoEnter, setAutoEnter] = useState(false)
-  const [pauseResult, setPauseResult] = useState<string>('')
-
-  const handleDebugPause = useCallback(async () => {
-    if (!api) { setPauseResult('API未就绪'); return }
-    try {
-      const r = await api.debug_pause()
-      if (r.error) {
-        setPauseResult(`错误: ${r.error}`)
-      } else {
-        setPauseResult(`帧 ${r.frame_before}→${r.frame_after} ${r.paused ? '✓已暂停' : '✗未暂停'}`)
-      }
-    } catch (e: any) {
-      setPauseResult(`异常: ${e?.message ?? e}`)
-    }
-  }, [api])
 
   const handlePlay = useCallback(async () => {
     if (!selectedTimeline || isPlaying || isRecording) return
@@ -424,7 +446,6 @@ export default function App() {
       setIsPlaying(true)
       const started = await startPlayback(
         selectedTimeline,
-        autoEnter,
         frameOffset,
         bps,
       )
@@ -433,7 +454,7 @@ export default function App() {
       setIsPlaying(false)
       console.error(e)
     }
-  }, [selectedTimeline, isPlaying, isRecording, autoEnter, startPlayback, frameOffset, timelineSettings])
+  }, [selectedTimeline, isPlaying, isRecording, startPlayback, frameOffset, timelineSettings])
 
   const handleStopPlay = useCallback(async () => {
     try {
@@ -505,17 +526,35 @@ export default function App() {
           source?: string
           frame?: number
           state?: RecognizerState
+          playback?: { phase?: string }
         }
       }
       if (ev?.event_type === 'playback_done') {
         setIsPlaying(false)
-        if (typeof ev.data?.frame === 'number') setFrameOffset(ev.data.frame)
-        if (ev.data?.state) setRecognizerState(ev.data.state as RecognizerState)
+        // A normal completion belongs to the run that just ended; its final WS
+        // frame must not turn the next battle into a resume. Explicit pauses
+        // emit a separate `paused` event and are the only path that keeps the
+        // offset/state for continuation.
+        if (ev.data?.playback?.phase !== 'paused') {
+          setFrameOffset(0)
+          setRecognizerState({})
+        }
       } else if (ev?.event_type === 'paused') {
         if (ev.data?.source === 'playback') setIsPlaying(false)
         if (ev.data?.source === 'recording') setIsRecording(false)
         if (typeof ev.data?.frame === 'number') setFrameOffset(ev.data.frame)
         if (ev.data?.state) setRecognizerState(ev.data.state as RecognizerState)
+      } else if (ev?.event_type === 'overlay_lock_changed') {
+        const lockData = ev.data as { locked?: boolean }
+        setOverlayLockedState(Boolean(lockData?.locked))
+        setOverlayError('')
+      } else if (ev?.event_type === 'overlay_mode_changed') {
+        const modeData = ev.data as { enabled?: boolean; locked?: boolean }
+        setCompactOverlay(Boolean(modeData?.enabled))
+        setOverlayLockedState(Boolean(modeData?.locked))
+      } else if (ev?.event_type === 'overlay_opacity_changed') {
+        const opacityData = ev.data as { opacity?: number }
+        if (typeof opacityData?.opacity === 'number') setOverlayOpacityState(opacityData.opacity)
       }
     }
     return () => { window.__onBackendEvent = prev }
@@ -526,13 +565,86 @@ export default function App() {
   const frameCount  = state?.frame_count   ?? 0
   const wsConnected = state?.ws_connected  ?? false
 
+  const handleToggleRuntimeMode = useCallback(async () => {
+    if (!runtimeMode || isSwitchingRuntimeMode) return
+    const requestedMode = runtimeMode === 'cpu' ? 'gpu' : 'cpu'
+    setIsSwitchingRuntimeMode(true)
+    setRuntimeModeFeedback(null)
+    try {
+      const result = await setAccelerationMode(requestedMode)
+      setRuntimeMode(result.mode)
+      setRuntimeModeFeedback({
+        message: result.message ?? result.error ?? `无法切换到 ${requestedMode.toUpperCase()} 模式`,
+        error: !result.ok,
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      setRuntimeModeFeedback({ message: `切换失败：${message}`, error: true })
+    } finally {
+      setIsSwitchingRuntimeMode(false)
+    }
+  }, [runtimeMode, isSwitchingRuntimeMode, setAccelerationMode])
+
+  const handleResourcesSynced = useCallback(async () => {
+    const [operators, maps] = await Promise.all([
+      listOperators().catch(() => [] as OperatorInfo[]),
+      listMaps().catch(() => [] as Array<{ code: string; name: string }>),
+    ])
+    setOperatorList(operators)
+    setMapList(maps)
+    setResourceRevision((value) => value + 1)
+  }, [listMaps, listOperators])
+
+  const handleShowOverlay = useCallback(async () => {
+    setOverlayError('')
+    const result = await setOverlayMode(true)
+    if (result.ok) {
+      setCompactOverlay(true)
+      setOverlayLockedState(false)
+      if (typeof result.opacity === 'number') setOverlayOpacityState(result.opacity)
+    } else {
+      setOverlayError(result.error ?? '无法切换展示模式')
+    }
+  }, [setOverlayMode])
+
+  const handleRestoreFullView = useCallback(async () => {
+    setOverlayError('')
+    const result = await setOverlayMode(false)
+    if (result.ok) {
+      setCompactOverlay(false)
+      setOverlayLockedState(false)
+    } else {
+      setOverlayError(result.error ?? '无法恢复完整页面')
+    }
+  }, [setOverlayMode])
+
+  const handleToggleOverlayLock = useCallback(async () => {
+    setOverlayError('')
+    const result = await setOverlayLocked(!isOverlayLocked)
+    if (result.ok) {
+      setOverlayLockedState(Boolean(result.locked))
+    } else {
+      setOverlayError(result.error ?? '无法切换窗口锁定')
+    }
+  }, [isOverlayLocked, setOverlayLocked])
+
+  const handleOverlayOpacityChange = useCallback(async (opacity: number) => {
+    setOverlayOpacityState(opacity)
+    const result = await setOverlayOpacity(opacity)
+    if (!result.ok) {
+      setOverlayError(result.error ?? '无法调整透明度')
+      return
+    }
+    if (typeof result.opacity === 'number') setOverlayOpacityState(result.opacity)
+  }, [setOverlayOpacity])
+
   // ── displayed axis ───────────────────────────────────────────
   const displayedAxis = useMemo(() => {
     if (isRecording) {
-      // When resuming a recording (frameOffset > 0), merge previously saved
+      // When the explicit Resume Record button started this session, merge saved
       // actions with the live backend stream so the timeline shows the full
       // axis instead of only the current recording session.
-      if (frameOffset > 0 && loadedAxis.length > 0) {
+      if (appendingTo && loadedAxis.length > 0) {
         return [...loadedAxis, ...backendAxis]
       }
       return backendAxis
@@ -545,7 +657,7 @@ export default function App() {
       return loadedAxis.map((a) => ({ ...a, frame: (a.frame ?? 0) - frameOffset }))
     }
     return loadedAxis
-  }, [isRecording, isPlaying, backendAxis, loadedAxis, frameOffset])
+  }, [isRecording, isPlaying, backendAxis, loadedAxis, frameOffset, appendingTo])
 
   // Unique operator names deployed in the current timeline, in first-seen
   // order.  Derived from displayedAxis so it updates live during recording
@@ -575,7 +687,7 @@ export default function App() {
       })),
     ).then((list) => { if (!cancelled) setMapOperators(list) })
     return () => { cancelled = true }
-  }, [api, deployedOperatorNames, getAvatarUrl])
+  }, [api, deployedOperatorNames, getAvatarUrl, resourceRevision])
 
   const {
     editDialog,
@@ -594,6 +706,46 @@ export default function App() {
     isRecording,
     isPlaying,
   })
+
+  if (isCompactOverlay) {
+    return (
+      <MiniOverlay
+        timelineName={selectedTimeline}
+        frameCount={frameCount}
+        gameTimeSec={gameTimeSec}
+        wsConnected={wsConnected}
+        frameOffset={frameOffset}
+        isRecording={isRecording}
+        isResumeRecording={Boolean(appendingTo)}
+        isPlaying={isPlaying}
+        isLoading={isLoading}
+        locked={isOverlayLocked}
+        opacity={overlayOpacity}
+        lockError={overlayError}
+        actions={displayedAxis}
+        breakpoints={breakpoints}
+        getAvatarUrl={getAvatarUrl}
+        onRecord={handleRecord}
+        onResumeRecord={handleResumeRecord}
+        canResumeRecord={Boolean(selectedTimeline) && frameOffset > 0}
+        onStop={handleStop}
+        onPlay={handlePlay}
+        onStopPlay={handleStopPlay}
+        onPause={handlePause}
+        onToggleLock={handleToggleOverlayLock}
+        onOpacityChange={handleOverlayOpacityChange}
+        onRestore={handleRestoreFullView}
+        onAddAction={handleAddAction}
+        onEditAction={handleEditAction}
+        onMoveAction={handleMoveAction}
+        onDeleteAction={handleDeleteAction}
+        onAddBreakpoint={handleAddBreakpoint}
+        onRemoveBreakpoint={handleRemoveBreakpoint}
+        onBeginDrag={beginWindowDrag}
+      />
+    )
+  }
+
   return (
     <div className={'w-full h-full bg-root flex flex-col overflow-hidden' + (live ? '' : ' min-w-[946px]')}>
       <ControlHeader live={live} onSwitch={setLive} onSettings={() => setShowSettings(true)}
@@ -637,29 +789,57 @@ export default function App() {
       <div className="flex flex-[4] min-h-[212px] flex-col">
         {/* Toolbar row */}
         <div className="h-8 bg-panel border-y border-border-panel shrink-0 flex items-center gap-4 px-3">
-          {/* Auto-enter toggle — always visible, only functional during playback */}
-          <button
-            onClick={() => setAutoEnter((v) => !v)}
-            className={[
-              'text-xs border border-border-panel rounded px-2 py-0.5 transition-colors whitespace-nowrap',
-              isPlaying ? 'text-text-muted hover:text-text-primary' : 'text-text-dim opacity-50 cursor-default',
-            ].join(' ')}
-          >
-            自动进图: {autoEnter ? '开' : '关'}
-          </button>
-          {/* Debug: toggle game pause */}
-          <button
-            onClick={handleDebugPause}
-            className="text-xs border border-accent-yellow text-accent-yellow rounded px-2 py-0.5 hover:bg-accent-yellow/10 transition-colors whitespace-nowrap"
-          >
-            调试暂停
-          </button>
-          {pauseResult && (
-            <span className="text-xs font-mono text-text-dim">{pauseResult}</span>
-          )}
           {/* Live game time + frame count from the WS time source.
               Idle: also shows the 续录偏移 (frameOffset) input for resume. */}
           <div className="flex items-center gap-4 text-xs font-mono">
+            <button
+              type="button"
+              onClick={handleToggleRuntimeMode}
+              disabled={!runtimeMode || isSwitchingRuntimeMode}
+              className={[
+                'flex min-w-[84px] items-center justify-center gap-1.5 rounded border px-2 py-0.5 font-sans font-semibold tracking-wide transition-colors',
+                runtimeMode && !isSwitchingRuntimeMode ? 'cursor-pointer hover:brightness-125' : 'cursor-wait',
+                runtimeMode === 'gpu'
+                  ? 'border-accent-green/45 bg-accent-green/10 text-accent-green'
+                  : runtimeMode === 'cpu'
+                    ? 'border-accent-blue/40 bg-accent-blue/10 text-accent-blue'
+                    : 'border-border-panel bg-black/10 text-text-dim',
+              ].join(' ')}
+              title={runtimeModeFeedback?.message ?? (runtimeMode === 'gpu' ? '点击尝试切换到 CPU 模式' : '点击尝试切换到 GPU 模式')}
+            >
+              <span
+                className={[
+                  'h-1.5 w-1.5 rounded-full',
+                  runtimeMode === 'gpu'
+                    ? 'bg-accent-green'
+                    : runtimeMode === 'cpu'
+                      ? 'bg-accent-blue'
+                      : 'bg-text-dim animate-pulse',
+                  isSwitchingRuntimeMode ? 'animate-pulse' : '',
+                ].join(' ')}
+              />
+              {isSwitchingRuntimeMode
+                ? '切换中'
+                : runtimeMode === 'gpu'
+                  ? 'GPU 模式'
+                  : runtimeMode === 'cpu'
+                    ? 'CPU 模式'
+                    : '模式检测中'}
+            </button>
+            {runtimeModeFeedback && (
+              <span
+                className={`max-w-64 truncate text-[10px] ${runtimeModeFeedback.error ? 'text-[#ff8a86]' : 'text-accent-green'}`}
+                title={runtimeModeFeedback.message}
+              >
+                {runtimeModeFeedback.message}
+              </span>
+            )}
+            <ResourceSyncButton
+              disabled={isRecording || isPlaying || isSwitchingRuntimeMode}
+              startSync={startResourceSync}
+              getStatus={getResourceSyncStatus}
+              onSynced={handleResourcesSynced}
+            />
             <span
               className="text-text-dim flex items-center gap-1"
               title="游戏实时时间（WS 时间源）"
@@ -689,6 +869,18 @@ export default function App() {
                   title="编辑后下次录制/执行从这里开始"
                   className="w-14 bg-[#11161B] border border-border-panel rounded text-accent-blue text-xs font-mono px-1 py-0.5 focus:outline-none focus:border-accent-blue"
                 />
+              </span>
+            )}
+            <button
+              onClick={handleShowOverlay}
+              className="whitespace-nowrap rounded border border-accent-blue/40 px-2 py-0.5 text-xs text-accent-blue transition-colors hover:border-accent-blue hover:bg-accent-blue/10"
+              title="切换到半透明迷你展示模式"
+            >
+              展示切换
+            </button>
+            {overlayError && (
+              <span className="max-w-48 truncate text-[10px] text-[#ff8a86]" title={overlayError}>
+                {overlayError}
               </span>
             )}
             {appendingTo && (
@@ -724,6 +916,8 @@ export default function App() {
           getAvatarUrl={getAvatarUrl}
           isLoading={isLoading}
           onRecord={handleRecord}
+          onResumeRecord={handleResumeRecord}
+          canResumeRecord={Boolean(selectedTimeline) && frameOffset > 0}
           onStop={handleStop}
           onPlay={handlePlay}
           onStopPlay={handleStopPlay}

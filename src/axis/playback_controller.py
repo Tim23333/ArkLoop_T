@@ -6,6 +6,7 @@ from enum import Enum
 from functools import lru_cache
 from typing import Any, Callable, Dict, Optional
 
+from src.axis.adaptive_timing import AdaptivePlaybackTiming
 from src.config import GameRatioConfig as ratioconfig
 from src.config import PerformActionConfig as actionconfig
 from src.logger import logger
@@ -103,12 +104,11 @@ def read_pause_icon(image, *, fast=False):
     raise PrecisePauseError(f"暂停图标不明确，拒绝切换 {(play, running)}")
 
 
-def _image_reports_paused() -> bool:
-    """Return True when the in-game play icon reports a paused battle."""
+def _image_reports_paused() -> bool | None:
+    """Return paused/running, or None when image recognition is inconclusive."""
     image = capture_game_window(ratio=None, color=True)
-    state = _get_pause_recognizer().detect_state(image)
-    paused = bool(state.get("paused"))
-    logger.debug(f"pause image verification: paused={paused}")
+    paused = _get_pause_recognizer().detect_pause_state(image)
+    logger.debug(f"pause image verification: paused={paused!r}")
     return paused
 
 
@@ -135,6 +135,7 @@ class PlaybackController:
         self._action_type: str | None = None
         self._game_paused = False
         self._last_pause_toggle_at: float | None = None
+        self._timing = AdaptivePlaybackTiming.from_config(actionconfig)
 
     @property
     def stop_requested(self) -> bool:
@@ -160,6 +161,7 @@ class PlaybackController:
                 "game_paused": self._game_paused,
                 "stop_mode": self._stop_mode.value if self._stop_mode else None,
                 "stop_source": self._stop_source,
+                "timing": self._timing.snapshot(),
             }
 
     def _publish(self) -> None:
@@ -180,6 +182,7 @@ class PlaybackController:
 
     def _read_frame(self) -> int:
         frame = int(get_game_time())
+        self._timing.observe_frame(frame)
         with self._lock:
             self._current_frame = frame
         return frame
@@ -213,25 +216,86 @@ class PlaybackController:
             if remaining > 0:
                 time.sleep(remaining)
 
+        click_started = time.perf_counter()
         mouseclick(ratioconfig.PAUSE_BUTTON_RATIO)
+        clicked_at = time.perf_counter()
+        self._timing.observe_input_latency(clicked_at - click_started)
         with self._lock:
-            self._last_pause_toggle_at = time.perf_counter()
+            self._last_pause_toggle_at = clicked_at
         if settle:
             time.sleep(float(actionconfig.PAUSE_TOGGLE_SETTLE))
 
-    def _ensure_game_paused(self, label: str) -> None:
-        retries = max(1, int(actionconfig.PAUSE_VERIFY_RETRIES))
-        for attempt in range(retries + 1):
+    def _pause_state_matches(
+        self,
+        expected_paused: bool,
+        label: str,
+        *,
+        reads: int | None = None,
+        stable_reads: int | None = None,
+    ) -> bool | None:
+        reads = max(
+            1,
+            int(actionconfig.PAUSE_VERIFY_READS if reads is None else reads),
+        )
+        stable_reads = max(
+            1,
+            int(
+                getattr(actionconfig, "PAUSE_VERIFY_STABLE_READS", 1)
+                if stable_reads is None
+                else stable_reads
+            ),
+        )
+        reads = max(reads, stable_reads)
+        interval = max(0.0, float(actionconfig.PAUSE_VERIFY_READ_INTERVAL))
+        expected_streak = 0
+        opposite_streak = 0
+        max_opposite_streak = 0
+        saw_expected = False
+        for read_index in range(reads):
             try:
-                if _image_reports_paused():
-                    with self._lock:
-                        self._game_paused = True
-                    self._publish()
-                    return
+                current_state = _image_reports_paused()
+                if current_state == expected_paused:
+                    saw_expected = True
+                    expected_streak += 1
+                    opposite_streak = 0
+                    if expected_streak >= stable_reads:
+                        return True
+                elif current_state is None:
+                    expected_streak = 0
+                    opposite_streak = 0
+                else:
+                    expected_streak = 0
+                    opposite_streak += 1
+                    max_opposite_streak = max(max_opposite_streak, opposite_streak)
             except Exception:
                 logger.warning(
                     f"Pause image recognition failed during {label}",
                     exc_info=True,
+                )
+                expected_streak = 0
+                opposite_streak = 0
+            if read_index + 1 < reads and interval > 0:
+                time.sleep(interval)
+
+        # A mixed result is deliberately inconclusive. In particular, never
+        # send another toggle after even one paused-icon hit: a slow machine
+        # may simply be showing frames captured around the state transition.
+        if not saw_expected and max_opposite_streak >= stable_reads:
+            return False
+        return None
+
+    def _ensure_game_paused(self, label: str) -> None:
+        retries = max(1, int(actionconfig.PAUSE_VERIFY_RETRIES))
+        for attempt in range(retries + 1):
+            matched = self._pause_state_matches(True, label)
+            if matched is True:
+                with self._lock:
+                    self._game_paused = True
+                self._publish()
+                return
+            if matched is None:
+                raise PrecisePauseError(
+                    f"Unable to verify game pause before {label}: image state inconclusive"
                 )
             if attempt >= retries:
                 break
@@ -240,6 +304,8 @@ class PlaybackController:
                 f"retrying pause ({attempt + 1}/{retries})"
             )
             self._toggle_game_pause(settle=True)
+            with self._lock:
+                self._game_paused = False
         raise PrecisePauseError(f"Unable to verify game pause before {label}")
 
     def _pause_game(self, label: str) -> None:
@@ -248,22 +314,28 @@ class PlaybackController:
             return
         self._set_phase(PlaybackPhase.PAUSING)
         self._toggle_game_pause(settle=True)
+        with self._lock:
+            self._game_paused = False
         self._ensure_game_paused(label)
 
     def _ensure_game_resumed(self, label: str) -> None:
         retries = max(1, int(actionconfig.RESUME_VERIFY_RETRIES))
         for attempt in range(retries + 1):
-            try:
-                if not _image_reports_paused():
-                    with self._lock:
-                        self._game_paused = False
-                    self._publish()
-                    return
-            except Exception:
+            matched = self._pause_state_matches(False, f"resume after {label}")
+            if matched is True:
+                with self._lock:
+                    self._game_paused = False
+                self._publish()
+                return
+            if matched is None:
                 logger.warning(
-                    f"Resume image recognition failed after {label}",
-                    exc_info=True,
+                    f"Unable to verify resume after {label}; "
+                    "trusting the delivered resume click without toggling again"
                 )
+                with self._lock:
+                    self._game_paused = False
+                self._publish()
+                return
             if attempt >= retries:
                 break
             logger.warning(
@@ -282,6 +354,34 @@ class PlaybackController:
         time.sleep(float(actionconfig.RESUME_TOGGLE_SETTLE))
         self._ensure_game_resumed(label)
         logger.debug(f"Game resumed after {label}")
+
+    def ensure_game_running(self, label: str = "playback exit") -> None:
+        """Resume the game on every exit except an intentional playback pause."""
+        with self._lock:
+            keep_paused = (
+                self._stop_mode == StopMode.PAUSE
+                or self._phase == PlaybackPhase.PAUSED
+            )
+        if keep_paused:
+            return
+
+        paused = self.game_paused
+        try:
+            detected_state = _image_reports_paused()
+            if detected_state is not None:
+                paused = detected_state
+        except Exception:
+            logger.warning(
+                f"Unable to inspect pause state during {label}; using controller state",
+                exc_info=True,
+            )
+
+        with self._lock:
+            self._game_paused = bool(paused)
+        if paused:
+            self._resume_game(label)
+        else:
+            self._publish()
 
     def _settle_interruption(self, action_completed: bool = False) -> None:
         with self._lock:
@@ -353,6 +453,12 @@ class PlaybackController:
                 break
             wait_for_game_time_update(timeout=min(poll_interval, remaining))
             current_frame = self._read_frame()
+
+        if current_frame > start_frame:
+            settle = max(0.0, float(actionconfig.FRAME_STEP_FEED_SETTLE))
+            if settle > 0:
+                time.sleep(settle)
+                current_frame = self._read_frame()
         return current_frame
 
     def _frame_step_until(self, target_frame: int) -> None:
@@ -365,22 +471,31 @@ class PlaybackController:
             self._toggle_game_pause()
             with self._lock:
                 self._game_paused = False
-
-            self._wait_for_frame_advance(start_frame)
-
+            time.sleep(self._timing.pulse_seconds)
             self._toggle_game_pause(settle=True)
             with self._lock:
-                self._game_paused = True
+                self._game_paused = False
             self._ensure_game_paused("frame step")
 
-            current_frame = self._read_frame()
+            current_frame = self._wait_for_frame_advance(start_frame)
+            frame_delta = current_frame - start_frame
+            self._timing.record_step(frame_delta)
             if current_frame <= start_frame:
-                raise PrecisePauseError(
-                    "Game frame did not advance after resume; playback remains paused"
+                if self._timing.no_progress_pulses >= int(
+                    actionconfig.FRAME_STEP_MAX_EMPTY_PULSES
+                ):
+                    raise PrecisePauseError(
+                        "Game frame did not advance after repeated adaptive pause pulses"
+                    )
+                logger.debug(
+                    f"Frame pulse made no progress at {start_frame}; "
+                    f"next pulse={self._timing.pulse_seconds * 1000.0:.1f}ms"
                 )
+                continue
             logger.debug(
                 f"Frame step {start_frame} -> {current_frame} "
-                f"(target {target_frame})"
+                f"(target {target_frame}, "
+                f"pulse={self._timing.pulse_seconds * 1000.0:.1f}ms)"
             )
 
         if current_frame > target_frame:
@@ -389,6 +504,51 @@ class PlaybackController:
                 f"vs target {target_frame}"
             )
         self.check_interruption()
+
+    def _guard_target_pause(self, target_frame: int) -> None:
+        """Seal the target frame without sending another pause toggle."""
+        reads = max(2, int(actionconfig.ACTION_PAUSE_VERIFY_READS))
+        stable_reads = max(
+            2,
+            int(getattr(actionconfig, "PAUSE_VERIFY_STABLE_READS", 2)),
+        )
+        matched = self._pause_state_matches(
+            True,
+            "target action guard",
+            reads=reads,
+            stable_reads=stable_reads,
+        )
+        if matched is not True:
+            raise PrecisePauseError(
+                f"Target frame {target_frame} reached without a stable paused image"
+            )
+
+        first_frame = self._read_frame()
+        if first_frame != target_frame:
+            raise PrecisePauseError(
+                f"Target frame changed before action: {first_frame} vs {target_frame}"
+            )
+
+        guard_interval = max(0.0, float(actionconfig.ACTION_PAUSE_GUARD_INTERVAL))
+        if guard_interval > 0:
+            time.sleep(guard_interval)
+
+        matched = self._pause_state_matches(
+            True,
+            "target action guard confirmation",
+            reads=reads,
+            stable_reads=stable_reads,
+        )
+        final_frame = self._read_frame()
+        if matched is not True or final_frame != target_frame:
+            raise PrecisePauseError(
+                f"Target pause was not stable before action: "
+                f"frame {final_frame} vs {target_frame}, paused={matched!r}"
+            )
+
+        with self._lock:
+            self._game_paused = True
+        logger.debug(f"Target frame sealed for action: frame={target_frame}, paused=True")
 
     @staticmethod
     def _preselect_pos(action: Action) -> tuple[float, float]:
@@ -499,19 +659,31 @@ class PlaybackController:
 
         try:
             bullet_frame = max(0, target_frame - int(actionconfig.BULLET_TIME_FRAMES))
-            pause_frame = max(
-                bullet_frame,
-                target_frame - int(actionconfig.PRECISE_PAUSE_FRAMES),
-            )
 
             self._wait_until(bullet_frame, PlaybackPhase.WAITING_BULLET)
             self._set_phase(PlaybackPhase.PRESELECTING)
+            preselect_started = time.perf_counter()
             mouseclick(self._preselect_pos(action))
+            self._timing.observe_input_latency(time.perf_counter() - preselect_started)
             time.sleep(float(actionconfig.MINIMUM_WAITTIME))
+
+            pause_lead = self._timing.precise_pause_lead(
+                int(actionconfig.PRECISE_PAUSE_FRAMES),
+                min(
+                    int(actionconfig.BULLET_TIME_FRAMES),
+                    int(actionconfig.ADAPTIVE_PRECISE_PAUSE_MAX_FRAMES),
+                ),
+            )
+            pause_frame = max(bullet_frame, target_frame - pause_lead)
+            logger.debug(
+                f"Adaptive precise pause: target={target_frame}, entry={pause_frame}, "
+                f"lead={pause_lead}, timing={self._timing.snapshot()}"
+            )
 
             self._wait_until(pause_frame, PlaybackPhase.WAITING_PAUSE)
             self._pause_game("precise-pause entry")
             self._frame_step_until(target_frame)
+            self._guard_target_pause(target_frame)
 
             self._set_phase(PlaybackPhase.EXECUTING)
             self._execute_input(action)
@@ -525,7 +697,12 @@ class PlaybackController:
         except PlaybackInterrupted:
             raise
         except Exception:
-            self._set_phase(PlaybackPhase.FAILED)
+            try:
+                self.ensure_game_running("failed action")
+            except Exception:
+                logger.exception("Failed to resume game after playback action error")
+            finally:
+                self._set_phase(PlaybackPhase.FAILED)
             raise
 
         if actual_frame == target_frame:
