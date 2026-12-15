@@ -1,11 +1,10 @@
 import time
 
-from src.logger import logger
 from src.config import GameRatioConfig as ratioconfig
 from src.config import PerformActionConfig as actionconfig
 from src.logic.action import Action, DirectionType
 from src.logic.locate_avatar import locate_avatar
-from src.mumu.mumu_controller import (
+from src.game_client import (
     mouseclick,
     mousedown,
     mouseup,
@@ -20,8 +19,10 @@ def _drag_mouse(
 ) -> None:
     """Send a stable held drag with small interpolation steps."""
     _begin_drag(start)
-    _move_drag(start, end, via=via)
-    _end_drag(end)
+    try:
+        _move_drag(start, end, via=via)
+    finally:
+        _end_drag(end)
 
 
 def _begin_drag(start: tuple[float, float]) -> None:
@@ -86,50 +87,19 @@ def perform_deploy(
     action: Action,
 ) -> None:
     """Deploy an operator. The game must already be paused at target frame."""
-    current_drag_pos = action.avatar_pos
-    dragging = False
-
-    try:
+    locate_avatar(action)
+    if action.avatar_pos[1] >= ratioconfig.OPERATOR_SELECTED_RATIO:
+        mouseclick(action.avatar_pos)
+        time.sleep(actionconfig.MINIMUM_WAITTIME)
         locate_avatar(action)
-        if action.avatar_pos[1] >= ratioconfig.OPERATOR_SELECTED_RATIO:
-            mouseclick(action.avatar_pos)
-            time.sleep(actionconfig.MINIMUM_WAITTIME)
-            locate_avatar(action)
 
-        middle_pos = (
-            action.avatar_pos[0],
-            action.avatar_pos[1] - ratioconfig.DEPLOY_DRAG_RATIO,
-        )
-        deploy_pos = (
-            action.view_pos_side[0],
-            action.view_pos_side[1] + ratioconfig.DEPLOY_DELTA_RATIO,
-        )
-
-        _begin_drag(action.avatar_pos)
-        dragging = True
-        _move_drag(action.avatar_pos, deploy_pos, via=middle_pos)
-        current_drag_pos = deploy_pos
-        _end_drag(current_drag_pos)
-        dragging = False
-
-        dir_pos = _direction_end_pos(action)
-        if dir_pos is not None:
-            time.sleep(
-                float(
-                    getattr(
-                        actionconfig,
-                        "DEPLOY_TO_DIRECTION_WAIT",
-                        actionconfig.MINIMUM_WAITTIME,
-                    )
-                )
-            )
-            _drag_mouse(action.view_pos_side, dir_pos)
-    finally:
-        if dragging:
-            try:
-                _end_drag(current_drag_pos)
-            except Exception:
-                logger.debug("failed to release mouse after deploy error", exc_info=True)
+    middle = (action.avatar_pos[0], action.avatar_pos[1] - ratioconfig.DEPLOY_DRAG_RATIO)
+    deploy = (action.view_pos_side[0], action.view_pos_side[1] + ratioconfig.DEPLOY_DELTA_RATIO)
+    _drag_mouse(action.avatar_pos, deploy, via=middle)
+    direction = _direction_end_pos(action)
+    if direction is not None:
+        time.sleep(float(actionconfig.DEPLOY_TO_DIRECTION_WAIT))
+        _drag_mouse(action.view_pos_side, direction)
 
 
 def perform_skill(action: Action) -> None:

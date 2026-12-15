@@ -1,9 +1,10 @@
 # ArkLoop Current Architecture
 
-This project now has one supported runtime path: live desktop recording and
-playback driven by the WebSocket game-time feed. Cost-bar calibration,
-cost-bar tick detection, and offline video recognition are legacy paths and
-should not be reintroduced into the application flow.
+The desktop hosts the live battle console, MCP scheduler and legacy
+recording and playback. See [real-time control](realtime-control.md) and
+[PC verification](mcp-pc.md) and [forecast integration](forecast-loop.md). Timer v2 provides the live battle clock.
+Cost-bar calibration, cost-bar tick detection and offline video recognition
+are legacy paths and should not be reintroduced into the application flow.
 
 ## Runtime Flow
 
@@ -15,15 +16,26 @@ ui/src React app
       -> src/axis/axis_runner.py for playback
       -> src/axis/playback_controller.py for precise playback state
       -> timeline/config/resource services for app data
-  -> src/mumu capture and input
+  -> src/game_client.py selects src/mumu or src/pc_client.py for capture and input
   -> src/maa + recorder/action_recognizer.py for recognition
   -> src/logic/ws_time_source.py for frame_count
 ```
 
+The MCP adapter in `scripts/arkloop_mcp.py` connects to the desktop via
+`src/desktop/control_pipe.py`. `GameControl.dispatch` routes scheduled requests to
+`src/runtime/session.py`. The desktop owns one `BattleRuntime` queue. A single
+worker executes commands through `precision.py` and `LiveBattle`. Immediate
+commands retain the synchronous path. Both share one input lock and are
+mutually exclusive with recording and playback. State, tickets and events
+are available independently of the screenshot and input paths.
+
 ## Timing Model
 
-All scheduling uses the absolute `frame_count` emitted by the external
-WebSocket time service. The timeline JSON format is frame-based:
+The desktop client subscribes to Timer v2 battle updates at up to 60 Hz.
+Only the absolute fixedFrame is used for scheduling. Legacy flat feeds use
+frame_count. Paused status can be unknown and never replaces the MAA play-icon
+check. Playback pins a clock epoch during action execution. Reconnects, session
+or source changes and invalid samples invalidate that epoch. The timeline JSON format is frame-based:
 
 ```json
 {

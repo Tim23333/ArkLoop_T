@@ -3,6 +3,7 @@ from __future__ import annotations
 import threading
 import time
 from enum import Enum
+from functools import lru_cache
 from typing import Any, Callable, Dict, Optional
 
 from src.config import GameRatioConfig as ratioconfig
@@ -12,8 +13,7 @@ from src.logic.action import Action, ActionType
 from src.logic.analyze_time import get_game_time, wait_for_game_time_update
 from src.logic.perform_action import perform_deploy, perform_retreat, perform_skill
 from src.maa import MaaRecognizer
-from src.mumu.mumu_controller import mouseclick
-from src.mumu.mumu_vision import capture_game_window
+from src.game_client import capture_game_window, mouseclick
 
 __all__ = [
     "PlaybackController",
@@ -64,6 +64,43 @@ def _get_pause_recognizer() -> MaaRecognizer:
     if _pause_recognizer is None:
         _pause_recognizer = MaaRecognizer()
     return _pause_recognizer
+
+
+@lru_cache(maxsize=1)
+def _hud_icons():
+    import cv2
+    import numpy as np
+    from pathlib import Path
+
+    icons = Path(__file__).resolve().parents[1] / "maa" / "nodes" / "image"
+    templates = []
+    for name in ("Play.png", "BattleOfficiallyBegin.png"):
+        icon = cv2.imdecode(np.fromfile(icons/name, np.uint8), cv2.IMREAD_GRAYSCALE)
+        templates.append([cv2.resize(icon, None, fx=s, fy=s) for s in (.7, .8, .9, 1., 1.1, 1.2)])
+    return templates
+
+
+def read_pause_icon(image, *, fast=False):
+    """Scheduled gestures check the HUD ROI before falling back to full recognition."""
+    import cv2
+
+    result = None if fast else _get_pause_recognizer().detect_state(image)
+    if result and result.get("paused"):
+        return True
+    roi = cv2.cvtColor(image[8:96, 1140:1278], cv2.COLOR_BGR2GRAY)
+    play, running = (max(cv2.minMaxLoc(cv2.matchTemplate(roi, icon, cv2.TM_CCOEFF_NORMED))[1]
+                         for icon in group) for group in _hud_icons())
+    if play >= .78 and play > running:
+        return True
+    if running >= .70:
+        return False
+    if result is None:
+        result = _get_pause_recognizer().detect_state(image)
+    if result.get("paused"):
+        return True
+    if result.get("battle_on"):
+        return False
+    raise PrecisePauseError(f"暂停图标不明确，拒绝切换 {(play, running)}")
 
 
 def _image_reports_paused() -> bool:
@@ -286,6 +323,9 @@ class PlaybackController:
             self._action_type = None
         self._set_phase(PlaybackPhase.IDLE)
 
+    def mark_failed(self) -> None:
+        self._set_phase(PlaybackPhase.FAILED)
+
     def mark_completed(self) -> None:
         if not self.stop_requested and self.phase != PlaybackPhase.FAILED:
             self._set_phase(PlaybackPhase.COMPLETED)
@@ -370,6 +410,84 @@ class PlaybackController:
             perform_retreat(action)
         else:
             raise ValueError(f"Unsupported playback action type: {action.action_type}")
+
+    def execute_now(self, io, action):
+        """Leave the game paused after immediate input unless resume is explicit."""
+        with io.ws.battle(io.client):
+            return self.execute_bound(io, action)
+
+    def execute_bound(self, io, action):
+        """Execute immediately on an existing battle clock binding."""
+        def pause_state():
+            return read_pause_icon(io.frame())
+
+        def verify():
+            if pause_state() is not True:
+                raise PrecisePauseError("画面未确认暂停，已停止操作")
+            if io.pause_guard is not None:
+                io.before_input()
+
+        initial = io.check()
+        kind = action["kind"]
+        desired = kind != "resume"
+        before = io.events() if kind not in ("pause", "resume") else []
+        name = action.get("operator")
+        paused = pause_state()
+        verification = "verified"
+        if initial.paused is not None and initial.paused != paused:
+            raise PrecisePauseError("Timer 与暂停图标不一致，未发送输入")
+        if kind in ("skill", "retreat"):
+            unit = io.unit_at(action["tile"])
+            if name and unit.get("name") != name:
+                raise RuntimeError("目标格上的干员不符合指令")
+            name = unit.get("name")
+            if kind == "skill":
+                from src.axis.live_battle import skill_ready
+                if not skill_ready(unit):
+                    raise RuntimeError("该干员正在施放技能、技力未就绪或 Timer 未确认技力")
+            # PC ignores tile selection in the plain pause overlay. Enter
+            # bullet time first and verify pause again before the button.
+            if paused:
+                self._set_phase(PlaybackPhase.RESUMING)
+                io.click(ratioconfig.PAUSE_BUTTON_RATIO)
+                io.confirm_toggle(initial, False, pause_state)
+            self._set_phase(PlaybackPhase.PRESELECTING)
+            io.preselect(action["tile"])
+            paused = pause_state()
+        self._set_phase(PlaybackPhase.PAUSING if desired else PlaybackPhase.RESUMING)
+        if paused != desired:
+            previous = io.check()
+            io.click(ratioconfig.PAUSE_BUTTON_RATIO)
+            verification = io.confirm_toggle(previous, desired, pause_state, allow_clock_only=kind == "resume")
+        self._game_paused = desired
+        confirmed_clock = io.check()
+        confirmed = confirmed_clock.frame
+        report = {"requested_frame": initial.frame, "confirmed_frame": confirmed,
+                  "paused": desired, "operations": io.operations}
+        event = None
+        if kind not in ("pause", "resume"):
+            if kind != "deploy" and io.unit_at(action["tile"]).get("name") != name:
+                raise RuntimeError("选中期间单位已变化")
+            self._set_phase(PlaybackPhase.EXECUTING)
+            if io.client == "pc":
+                from src.runtime.pause_evidence import PauseGuard
+                io.expected_pause = confirmed
+                io.pause_guard = PauseGuard(confirmed_clock, report)
+            try:
+                if io.pause_guard is not None:
+                    io.pause_guard.verify(confirmed_clock)
+                    io.before_input()
+                io.dispatch_action(action, verify)
+                verify()
+                event = io.confirm(action, name, before)
+            except RuntimeError as exc:
+                if io.pause_guard is None or io.pause_guard.blocked is None:
+                    raise
+                io.pause_guard.follow_up(io)
+                return dict(report, result="needs_observation", reason=str(exc))
+        self._set_phase(PlaybackPhase.PAUSED if desired else PlaybackPhase.IDLE)
+        return dict(report, event=event,
+                    result=verification if kind in ("pause", "resume") or event else "input_sent")
 
     def execute(self, action: Action) -> int:
         """Execute one action at its exact target frame and return actual frame."""

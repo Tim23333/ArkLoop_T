@@ -1,11 +1,11 @@
 {
     "阿米娅": {
-        "char_id": "trap_627_xb2amy",
+        "char_id": "char_002_amiya",
         "name": "阿米娅",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "CASTER",
+        "profession_display": "术师",
+        "sub_profession_id": "corecaster",
+        "needs_direction": true
     },
     "凯尔希": {
         "char_id": "char_003_kalts",
@@ -69,6 +69,14 @@
         "profession": "WARRIOR",
         "profession_display": "近卫",
         "sub_profession_id": "fearless",
+        "needs_direction": true
+    },
+    "予愿安洁莉娜": {
+        "char_id": "char_1015_aglna2",
+        "name": "予愿安洁莉娜",
+        "profession": "SPECIAL",
+        "profession_display": "特种",
+        "sub_profession_id": "skywalker",
         "needs_direction": true
     },
     "纯烬艾雅法拉": {
@@ -688,12 +696,12 @@
         "needs_direction": true
     },
     "断罪者": {
-        "char_id": "trap_059_peacokfool",
+        "char_id": "char_159_peacok",
         "name": "断罪者",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "WARRIOR",
+        "profession_display": "近卫",
+        "sub_profession_id": "fearless",
+        "needs_direction": true
     },
     "火神": {
         "char_id": "char_163_hpsts",
@@ -1040,12 +1048,12 @@
         "needs_direction": true
     },
     "狮蝎": {
-        "char_id": "trap_470_tmantic",
+        "char_id": "char_215_mantic",
         "name": "狮蝎",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "SPECIAL",
+        "profession_display": "特种",
+        "sub_profession_id": "stalker",
+        "needs_direction": true
     },
     "安哲拉": {
         "char_id": "char_218_cuttle",
@@ -1783,6 +1791,14 @@
         "sub_profession_id": "bombarder",
         "needs_direction": true
     },
+    "德·托莱多": {
+        "char_id": "char_393_toledo",
+        "name": "德·托莱多",
+        "profession": "SUPPORT",
+        "profession_display": "辅助",
+        "sub_profession_id": "underminer",
+        "needs_direction": true
+    },
     "哈蒂娅": {
         "char_id": "char_394_hadiya",
         "name": "哈蒂娅",
@@ -1904,15 +1920,15 @@
         "needs_direction": true
     },
     "红隼": {
-        "char_id": "trap_472_tfalco",
+        "char_id": "char_4023_rfalcn",
         "name": "红隼",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "PIONEER",
+        "profession_display": "先锋",
+        "sub_profession_id": "pioneer",
+        "needs_direction": true
     },
     "暮落": {
-        "char_id": "char_512_aprot",
+        "char_id": "char_4025_aprot2",
         "name": "暮落",
         "profession": "TANK",
         "profession_display": "重装",
@@ -1936,12 +1952,12 @@
         "needs_direction": true
     },
     "图耶": {
-        "char_id": "trap_467_ttuye",
+        "char_id": "char_402_tuye",
         "name": "图耶",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "MEDIC",
+        "profession_display": "医疗",
+        "sub_profession_id": "physician",
+        "needs_direction": true
     },
     "复奏": {
         "char_id": "char_4031_liesel",
@@ -2088,12 +2104,12 @@
         "needs_direction": true
     },
     "佩佩": {
-        "char_id": "trap_471_tegmaus",
+        "char_id": "char_4058_pepe",
         "name": "佩佩",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "WARRIOR",
+        "profession_display": "近卫",
+        "sub_profession_id": "hammer",
+        "needs_direction": true
     },
     "苦艾": {
         "char_id": "char_405_absin",
@@ -2567,6 +2583,14 @@
         "sub_profession_id": "alchemist",
         "needs_direction": true
     },
+    "莫菲丝": {
+        "char_id": "char_4152_morphs",
+        "name": "莫菲丝",
+        "profession": "CASTER",
+        "profession_display": "术师",
+        "sub_profession_id": "soulcaster",
+        "needs_direction": true
+    },
     "裁度": {
         "char_id": "char_4155_talr",
         "name": "裁度",
@@ -2623,13 +2647,29 @@
         "sub_profession_id": "centurion",
         "needs_direction": true
     },
+    "镜匠": {
+        "char_id": "char_4169_caledo",
+        "name": "镜匠",
+        "profession": "TANK",
+        "profession_display": "重装",
+        "sub_profession_id": "primprotector",
+        "needs_direction": true
+    },
     "森蚺": {
-        "char_id": "trap_466_tzumama",
+        "char_id": "char_416_zumama",
         "name": "森蚺",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "TANK",
+        "profession_display": "重装",
+        "sub_profession_id": "duelist",
+        "needs_direction": true
+    },
+    "行铃": {
+        "char_id": "char_4170_hdbell",
+        "name": "行铃",
+        "profession": "SPECIAL",
+        "profession_display": "特种",
+        "sub_profession_id": "dispatcher",
+        "needs_direction": true
     },
     "钼铅": {
         "char_id": "char_4171_wulfen",
@@ -2672,12 +2712,12 @@
         "needs_direction": true
     },
     "Mon3tr": {
-        "char_id": "trap_624_xb2mtr",
+        "char_id": "char_4179_monstr",
         "name": "Mon3tr",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "MEDIC",
+        "profession_display": "医疗",
+        "sub_profession_id": "chainhealer",
+        "needs_direction": true
     },
     "丰川祥子": {
         "char_id": "char_4182_oblvns",
@@ -2879,12 +2919,44 @@
         "sub_profession_id": "tactician",
         "needs_direction": true
     },
+    "结城理": {
+        "char_id": "char_4217_makoto",
+        "name": "结城理",
+        "profession": "SPECIAL",
+        "profession_display": "特种",
+        "sub_profession_id": "dollkeeper",
+        "needs_direction": true
+    },
+    "埃癸斯": {
+        "char_id": "char_4218_aigis",
+        "name": "埃癸斯",
+        "profession": "SNIPER",
+        "profession_display": "狙击",
+        "sub_profession_id": "skybreaker",
+        "needs_direction": true
+    },
+    "岳羽由加莉": {
+        "char_id": "char_4219_yukari",
+        "name": "岳羽由加莉",
+        "profession": "SUPPORT",
+        "profession_display": "辅助",
+        "sub_profession_id": "supportiveranger",
+        "needs_direction": true
+    },
     "羽毛笔": {
         "char_id": "char_421_crow",
         "name": "羽毛笔",
         "profession": "WARRIOR",
         "profession_display": "近卫",
         "sub_profession_id": "reaper",
+        "needs_direction": true
+    },
+    "虎狼丸": {
+        "char_id": "char_4220_kormr",
+        "name": "虎狼丸",
+        "profession": "WARRIOR",
+        "profession_display": "近卫",
+        "sub_profession_id": "sword",
         "needs_direction": true
     },
     "矩": {
@@ -2944,12 +3016,20 @@
         "needs_direction": true
     },
     "可露希尔": {
-        "char_id": "trap_628_xb2cls",
+        "char_id": "char_4228_closur",
         "name": "可露希尔",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "PIONEER",
+        "profession_display": "先锋",
+        "sub_profession_id": "tactician",
+        "needs_direction": true
+    },
+    "谬因": {
+        "char_id": "char_4229_aphris",
+        "name": "谬因",
+        "profession": "CASTER",
+        "profession_display": "术师",
+        "sub_profession_id": "blastcaster",
+        "needs_direction": true
     },
     "极光": {
         "char_id": "char_422_aurora",
@@ -2959,12 +3039,116 @@
         "sub_profession_id": "duelist",
         "needs_direction": true
     },
+    "机械师": {
+        "char_id": "char_4230_mcnist",
+        "name": "机械师",
+        "profession": "TANK",
+        "profession_display": "重装",
+        "sub_profession_id": "shotprotector",
+        "needs_direction": true
+    },
+    "克莱门莎": {
+        "char_id": "char_4231_clemnt",
+        "name": "克莱门莎",
+        "profession": "WARRIOR",
+        "profession_display": "近卫",
+        "sub_profession_id": "primguard",
+        "needs_direction": true
+    },
+    "旅骨": {
+        "char_id": "char_4232_hbound",
+        "name": "旅骨",
+        "profession": "SPECIAL",
+        "profession_display": "特种",
+        "sub_profession_id": "alchemist",
+        "needs_direction": true
+    },
+    "佩德洛": {
+        "char_id": "char_4234_pedro",
+        "name": "佩德洛",
+        "profession": "SUPPORT",
+        "profession_display": "辅助",
+        "sub_profession_id": "supportiveranger",
+        "needs_direction": true
+    },
+    "珊比": {
+        "char_id": "char_4235_thumpy",
+        "name": "珊比",
+        "profession": "TANK",
+        "profession_display": "重装",
+        "sub_profession_id": "primprotector",
+        "needs_direction": true
+    },
+    "时隙": {
+        "char_id": "char_4236_tmslot",
+        "name": "时隙",
+        "profession": "CASTER",
+        "profession_display": "术师",
+        "sub_profession_id": "funnel",
+        "needs_direction": true
+    },
+    "嘉辛塔": {
+        "char_id": "char_4237_jcinta",
+        "name": "嘉辛塔",
+        "profession": "PIONEER",
+        "profession_display": "先锋",
+        "sub_profession_id": "bearer",
+        "needs_direction": true
+    },
     "瑕光": {
         "char_id": "char_423_blemsh",
         "name": "瑕光",
         "profession": "TANK",
         "profession_display": "重装",
         "sub_profession_id": "guardian",
+        "needs_direction": true
+    },
+    "罗兰": {
+        "char_id": "char_4240_roland",
+        "name": "罗兰",
+        "profession": "SNIPER",
+        "profession_display": "狙击",
+        "sub_profession_id": "mechanizedrifleman",
+        "needs_direction": true
+    },
+    "初旬": {
+        "char_id": "char_4241_renatu",
+        "name": "初旬",
+        "profession": "MEDIC",
+        "profession_display": "医疗",
+        "sub_profession_id": "incantationmedic",
+        "needs_direction": true
+    },
+    "冻河": {
+        "char_id": "char_4244_tocka",
+        "name": "冻河",
+        "profession": "SUPPORT",
+        "profession_display": "辅助",
+        "sub_profession_id": "supportiveranger",
+        "needs_direction": true
+    },
+    "奥尔佳": {
+        "char_id": "char_4245_alga",
+        "name": "奥尔佳",
+        "profession": "WARRIOR",
+        "profession_display": "近卫",
+        "sub_profession_id": "instructor",
+        "needs_direction": true
+    },
+    "国度": {
+        "char_id": "char_4246_dminon",
+        "name": "国度",
+        "profession": "SPECIAL",
+        "profession_display": "特种",
+        "sub_profession_id": "stalker",
+        "needs_direction": true
+    },
+    "塔露拉": {
+        "char_id": "char_4247_oxi",
+        "name": "塔露拉",
+        "profession": "WARRIOR",
+        "profession_display": "近卫",
+        "sub_profession_id": "primguard",
         "needs_direction": true
     },
     "卡涅利安": {
@@ -3144,12 +3328,12 @@
         "needs_direction": true
     },
     "异客": {
-        "char_id": "trap_469_tpasngr",
+        "char_id": "char_472_pasngr",
         "name": "异客",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "CASTER",
+        "profession_display": "术师",
+        "sub_profession_id": "chain",
+        "needs_direction": true
     },
     "桑葚": {
         "char_id": "char_473_mberry",
@@ -3352,7 +3536,7 @@
         "needs_direction": true
     },
     "预备干员-术师": {
-        "char_id": "char_604_ccast",
+        "char_id": "char_505_rcast",
         "name": "预备干员-术师",
         "profession": "CASTER",
         "profession_display": "术师",
@@ -3368,7 +3552,7 @@
         "needs_direction": true
     },
     "预备干员-狙击": {
-        "char_id": "char_603_csnipe",
+        "char_id": "char_507_rsnipe",
         "name": "预备干员-狙击",
         "profession": "SNIPER",
         "profession_display": "狙击",
@@ -3376,7 +3560,7 @@
         "needs_direction": true
     },
     "Sharp": {
-        "char_id": "char_609_acguad",
+        "char_id": "char_508_aguard",
         "name": "Sharp",
         "profession": "WARRIOR",
         "profession_display": "近卫",
@@ -3384,7 +3568,7 @@
         "needs_direction": true
     },
     "Pith": {
-        "char_id": "char_612_accast",
+        "char_id": "char_509_acast",
         "name": "Pith",
         "profession": "CASTER",
         "profession_display": "术师",
@@ -3392,7 +3576,7 @@
         "needs_direction": true
     },
     "Touch": {
-        "char_id": "char_613_acmedc",
+        "char_id": "char_510_amedic",
         "name": "Touch",
         "profession": "MEDIC",
         "profession_display": "医疗",
@@ -3400,15 +3584,15 @@
         "needs_direction": true
     },
     "Stormeye": {
-        "char_id": "trap_625_xb2smy",
+        "char_id": "char_511_asnipe",
         "name": "Stormeye",
-        "profession": "TRAP",
-        "profession_display": "装置",
-        "sub_profession_id": "notchar2",
-        "needs_direction": false
+        "profession": "SNIPER",
+        "profession_display": "狙击",
+        "sub_profession_id": "fastshot",
+        "needs_direction": true
     },
     "郁金香": {
-        "char_id": "char_608_acpion",
+        "char_id": "char_513_apionr",
         "name": "郁金香",
         "profession": "PIONEER",
         "profession_display": "先锋",
@@ -3416,7 +3600,7 @@
         "needs_direction": true
     },
     "预备干员-重装": {
-        "char_id": "char_602_cdfend",
+        "char_id": "char_514_rdfend",
         "name": "预备干员-重装",
         "profession": "TANK",
         "profession_display": "重装",
@@ -3501,6 +3685,22 @@
         "profession": "WARRIOR",
         "profession_display": "近卫",
         "sub_profession_id": "lord",
+        "needs_direction": true
+    },
+    "“暴躁铁皮”": {
+        "char_id": "char_618_acrbot",
+        "name": "“暴躁铁皮”",
+        "profession": "TANK",
+        "profession_display": "重装",
+        "sub_profession_id": "unyield",
+        "needs_direction": true
+    },
+    "暴躁铁皮": {
+        "char_id": "char_618_acrbot",
+        "name": "暴躁铁皮",
+        "profession": "TANK",
+        "profession_display": "重装",
+        "sub_profession_id": "unyield",
         "needs_direction": true
     },
     "医疗探机": {
@@ -3800,7 +4000,7 @@
         "needs_direction": true
     },
     "白铁™多功能平台": {
-        "char_id": "token_10027_ironmn_pile2",
+        "char_id": "token_10027_ironmn_pile1",
         "name": "白铁™多功能平台",
         "profession": "TOKEN",
         "profession_display": "召唤物",
@@ -4016,12 +4216,12 @@
         "needs_direction": false
     },
     "风雪之眼": {
-        "char_id": "token_10057_svash2_eagle3",
+        "char_id": "token_10057_svash2_eagle1",
         "name": "风雪之眼",
         "profession": "TOKEN",
         "profession_display": "召唤物",
         "sub_profession_id": "notchar1",
-        "needs_direction": true
+        "needs_direction": false
     },
     "保护目标（冻结状态）": {
         "char_id": "token_10058_sbell2_icetgt",
@@ -4111,6 +4311,14 @@
         "sub_profession_id": "notchar1",
         "needs_direction": false
     },
+    "征服者传说": {
+        "char_id": "token_10067_toledo_tldptm",
+        "name": "征服者传说",
+        "profession": "TOKEN",
+        "profession_display": "召唤物",
+        "sub_profession_id": "notchar1",
+        "needs_direction": false
+    },
     "战术锚点": {
         "char_id": "token_10068_kalts2_mtship",
         "name": "战术锚点",
@@ -4119,8 +4327,56 @@
         "sub_profession_id": "notchar1",
         "needs_direction": true
     },
+    "结构性原理": {
+        "char_id": "token_10069_mcnist_mcgraf",
+        "name": "结构性原理",
+        "profession": "TOKEN",
+        "profession_display": "召唤物",
+        "sub_profession_id": "notchar1",
+        "needs_direction": false
+    },
+    "中继器": {
+        "char_id": "token_10070_aphris_pc",
+        "name": "中继器",
+        "profession": "TOKEN",
+        "profession_display": "召唤物",
+        "sub_profession_id": "notchar1",
+        "needs_direction": false
+    },
+    "“一会儿见！”": {
+        "char_id": "token_10071_aglna2_agairp",
+        "name": "“一会儿见！”",
+        "profession": "TOKEN",
+        "profession_display": "召唤物",
+        "sub_profession_id": "notchar1",
+        "needs_direction": false
+    },
+    "一会儿见！": {
+        "char_id": "token_10071_aglna2_agairp",
+        "name": "一会儿见！",
+        "profession": "TOKEN",
+        "profession_display": "召唤物",
+        "sub_profession_id": "notchar1",
+        "needs_direction": false
+    },
+    "玛丽·安": {
+        "char_id": "token_10072_roland_rabbtr",
+        "name": "玛丽·安",
+        "profession": "TOKEN",
+        "profession_display": "召唤物",
+        "sub_profession_id": "notchar1",
+        "needs_direction": true
+    },
+    "卡尔顿": {
+        "char_id": "token_10073_morphs_ghost",
+        "name": "卡尔顿",
+        "profession": "TOKEN",
+        "profession_display": "召唤物",
+        "sub_profession_id": "notchar1",
+        "needs_direction": false
+    },
     "障碍物": {
-        "char_id": "trap_163_foolcrate",
+        "char_id": "trap_001_crate",
         "name": "障碍物",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4160,7 +4416,7 @@
         "needs_direction": false
     },
     "弩炮": {
-        "char_id": "trap_214_dqballis",
+        "char_id": "trap_007_ballis",
         "name": "弩炮",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4192,7 +4448,7 @@
         "needs_direction": false
     },
     "源石祭坛": {
-        "char_id": "trap_213_dqore",
+        "char_id": "trap_011_ore",
         "name": "源石祭坛",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4216,7 +4472,7 @@
         "needs_direction": false
     },
     "L-44\"留声机\"": {
-        "char_id": "trap_778_giatow",
+        "char_id": "trap_014_tower",
         "name": "L-44\"留声机\"",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4248,7 +4504,7 @@
         "needs_direction": false
     },
     "梅什科线圈": {
-        "char_id": "trap_216_dqelec",
+        "char_id": "trap_019_electric",
         "name": "梅什科线圈",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4256,7 +4512,7 @@
         "needs_direction": false
     },
     "道路障碍物": {
-        "char_id": "trap_480_roadblockxb",
+        "char_id": "trap_020_roadblock",
         "name": "道路障碍物",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4416,7 +4672,7 @@
         "needs_direction": false
     },
     "特制水上平台": {
-        "char_id": "trap_478_xbcanoe",
+        "char_id": "trap_040_canoe",
         "name": "特制水上平台",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4472,7 +4728,7 @@
         "needs_direction": false
     },
     "城市霓虹": {
-        "char_id": "trap_328_newlamp",
+        "char_id": "trap_048_neonlamp",
         "name": "城市霓虹",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4536,7 +4792,7 @@
         "needs_direction": false
     },
     "封印的地面": {
-        "char_id": "trap_180_dsblock",
+        "char_id": "trap_055_tileblock",
         "name": "封印的地面",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4640,7 +4896,7 @@
         "needs_direction": false
     },
     "宝箱": {
-        "char_id": "trap_757_skzbox",
+        "char_id": "trap_065_normbox",
         "name": "宝箱",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4648,7 +4904,7 @@
         "needs_direction": false
     },
     "尖刺宝箱": {
-        "char_id": "trap_109_smrbox",
+        "char_id": "trap_066_rarebox",
         "name": "尖刺宝箱",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4968,7 +5224,7 @@
         "needs_direction": false
     },
     "信标": {
-        "char_id": "trap_1109_acarm109",
+        "char_id": "trap_1005_acarm005",
         "name": "信标",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4984,7 +5240,7 @@
         "needs_direction": false
     },
     "源石溶剂": {
-        "char_id": "trap_1125_acarm125",
+        "char_id": "trap_1007_acarm007",
         "name": "源石溶剂",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -4992,7 +5248,7 @@
         "needs_direction": false
     },
     "激光发射器": {
-        "char_id": "trap_1053_acarm053",
+        "char_id": "trap_1008_acarm008",
         "name": "激光发射器",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5040,7 +5296,7 @@
         "needs_direction": false
     },
     "蜂鸣器": {
-        "char_id": "trap_1054_acarm054",
+        "char_id": "trap_1013_acarm013",
         "name": "蜂鸣器",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5048,7 +5304,7 @@
         "needs_direction": false
     },
     "精打细算玩偶": {
-        "char_id": "trap_1113_acarm113",
+        "char_id": "trap_1014_acarm014",
         "name": "精打细算玩偶",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5056,7 +5312,7 @@
         "needs_direction": false
     },
     "见钱眼开玩偶": {
-        "char_id": "trap_1116_acarm116",
+        "char_id": "trap_1015_acarm015",
         "name": "见钱眼开玩偶",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5144,7 +5400,7 @@
         "needs_direction": false
     },
     "休眠子裔": {
-        "char_id": "trap_1065_acarm065",
+        "char_id": "trap_1025_acarm025",
         "name": "休眠子裔",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5184,7 +5440,7 @@
         "needs_direction": false
     },
     "滞空牵引无人机": {
-        "char_id": "trap_105_mhwrct",
+        "char_id": "trap_102_mhwrbg",
         "name": "滞空牵引无人机",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5216,7 +5472,7 @@
         "needs_direction": false
     },
     "歌利亚头盔": {
-        "char_id": "trap_1049_acarm049",
+        "char_id": "trap_1033_acarm033",
         "name": "歌利亚头盔",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5248,7 +5504,7 @@
         "needs_direction": false
     },
     "有限加速器": {
-        "char_id": "trap_1052_acarm052",
+        "char_id": "trap_1037_acarm037",
         "name": "有限加速器",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5264,7 +5520,7 @@
         "needs_direction": false
     },
     "博士投影": {
-        "char_id": "trap_1071_acarm071",
+        "char_id": "trap_1039_acarm039",
         "name": "博士投影",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -5927,9 +6183,113 @@
         "sub_profession_id": "notchar2",
         "needs_direction": false
     },
+    "虹彩活血饮料": {
+        "char_id": "trap_1126_acarm126",
+        "name": "虹彩活血饮料",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "雪祀之衣": {
+        "char_id": "trap_1127_acarm127",
+        "name": "雪祀之衣",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "卫戍推荐信": {
+        "char_id": "trap_1128_acarm128",
+        "name": "卫戍推荐信",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "定期存折": {
+        "char_id": "trap_1129_acarm129",
+        "name": "定期存折",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
     "解雇者清债程序": {
-        "char_id": "trap_215_dqcrsbow",
+        "char_id": "trap_112_crsbow",
         "name": "解雇者清债程序",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "一次性促销券": {
+        "char_id": "trap_1130_acarm130",
+        "name": "一次性促销券",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "多功能补剂": {
+        "char_id": "trap_1131_acarm131",
+        "name": "多功能补剂",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "灵巧涡轮手套": {
+        "char_id": "trap_1132_acarm132",
+        "name": "灵巧涡轮手套",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "伊比利亚骨刺刀": {
+        "char_id": "trap_1133_acarm133",
+        "name": "伊比利亚骨刺刀",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "莱塔尼亚小鼓": {
+        "char_id": "trap_1134_acarm134",
+        "name": "莱塔尼亚小鼓",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "聚合急救箱": {
+        "char_id": "trap_1136_acarm136",
+        "name": "聚合急救箱",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "可靠怀表": {
+        "char_id": "trap_1137_acarm137",
+        "name": "可靠怀表",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "乌萨斯呼吸器": {
+        "char_id": "trap_1138_acarm138",
+        "name": "乌萨斯呼吸器",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "投机骰子": {
+        "char_id": "trap_1139_acarm139",
+        "name": "投机骰子",
         "profession": "TRAP",
         "profession_display": "装置",
         "sub_profession_id": "notchar2",
@@ -5943,9 +6303,161 @@
         "sub_profession_id": "notchar2",
         "needs_direction": false
     },
+    "电流维式重锤": {
+        "char_id": "trap_1140_acarm140",
+        "name": "电流维式重锤",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "佣兵名牌": {
+        "char_id": "trap_1141_acarm141",
+        "name": "佣兵名牌",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "人事部记录": {
+        "char_id": "trap_1142_acarm142",
+        "name": "人事部记录",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "驱逐者瓦斯": {
+        "char_id": "trap_1143_acarm143",
+        "name": "驱逐者瓦斯",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "驱逐者警棍": {
+        "char_id": "trap_1144_acarm144",
+        "name": "驱逐者警棍",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "驱逐者防暴装备": {
+        "char_id": "trap_1145_acarm145",
+        "name": "驱逐者防暴装备",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "不退者之盾": {
+        "char_id": "trap_1146_acarm146",
+        "name": "不退者之盾",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "不退者力场": {
+        "char_id": "trap_1147_acarm147",
+        "name": "不退者力场",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "不退者卫护系统": {
+        "char_id": "trap_1148_acarm148",
+        "name": "不退者卫护系统",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "动能加速器": {
+        "char_id": "trap_1149_acarm149",
+        "name": "动能加速器",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
     "爆裂毒气罐": {
         "char_id": "trap_114_smkbmb",
         "name": "爆裂毒气罐",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "动能单手弩": {
+        "char_id": "trap_1150_acarm150",
+        "name": "动能单手弩",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "动能轰击弩": {
+        "char_id": "trap_1151_acarm151",
+        "name": "动能轰击弩",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "汲取者之喙": {
+        "char_id": "trap_1152_acarm152",
+        "name": "汲取者之喙",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "汲取者之心": {
+        "char_id": "trap_1153_acarm153",
+        "name": "汲取者之心",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "汲取者之镰": {
+        "char_id": "trap_1154_acarm154",
+        "name": "汲取者之镰",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "终极维式重锤": {
+        "char_id": "trap_1155_acarm155",
+        "name": "终极维式重锤",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "天马之耀": {
+        "char_id": "trap_1156_acarm156",
+        "name": "天马之耀",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "驮兽储蓄罐": {
+        "char_id": "trap_1157_acarm157",
+        "name": "驮兽储蓄罐",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "瓶装烈性反应": {
+        "char_id": "trap_1158_acarm158",
+        "name": "瓶装烈性反应",
         "profession": "TRAP",
         "profession_display": "装置",
         "sub_profession_id": "notchar2",
@@ -6639,9 +7151,145 @@
         "sub_profession_id": "notchar2",
         "needs_direction": false
     },
+    "星术绒绒": {
+        "char_id": "trap_1601_akshept",
+        "name": "星术绒绒",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "奥术绒绒": {
+        "char_id": "trap_1602_akspspt",
+        "name": "奥术绒绒",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "大个子绒绒": {
+        "char_id": "trap_1603_akbudyt",
+        "name": "大个子绒绒",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "活泼绒绒": {
+        "char_id": "trap_1605_akplspt",
+        "name": "活泼绒绒",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "固海凿石者": {
+        "char_id": "trap_1606_aksnilt",
+        "name": "固海凿石者",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "阿咬": {
+        "char_id": "trap_1607_akplbtt",
+        "name": "阿咬",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "高普尼克": {
+        "char_id": "trap_1608_akplbrt",
+        "name": "高普尼克",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "石背岩壳蟹": {
+        "char_id": "trap_1609_akcrabt",
+        "name": "石背岩壳蟹",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
     "洪流束激发器": {
         "char_id": "trap_160_lrlgun",
         "name": "洪流束激发器",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "直立小雪怪": {
+        "char_id": "trap_1610_akplsnt",
+        "name": "直立小雪怪",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "花冠园丁": {
+        "char_id": "trap_1611_akdogt",
+        "name": "花冠园丁",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "黑毛花冠园丁": {
+        "char_id": "trap_1612_akdgspt",
+        "name": "黑毛花冠园丁",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "果冻清道夫": {
+        "char_id": "trap_1613_akslmt",
+        "name": "果冻清道夫",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "大嘴捕食草": {
+        "char_id": "trap_1615_akftrt",
+        "name": "大嘴捕食草",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "爬行鬼伞": {
+        "char_id": "trap_1616_akmaget",
+        "name": "爬行鬼伞",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "红宝石投石虫": {
+        "char_id": "trap_1617_akrangt",
+        "name": "红宝石投石虫",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "困困荪茸": {
+        "char_id": "trap_1618_akshdt",
+        "name": "困困荪茸",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "石榴弩手": {
+        "char_id": "trap_1619_akbowt",
+        "name": "石榴弩手",
         "profession": "TRAP",
         "profession_display": "装置",
         "sub_profession_id": "notchar2",
@@ -6655,6 +7303,38 @@
         "sub_profession_id": "notchar2",
         "needs_direction": false
     },
+    "椰壳蟹": {
+        "char_id": "trap_1620_akdeft",
+        "name": "椰壳蟹",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "灼热跳跳蜥": {
+        "char_id": "trap_1624_akfiret",
+        "name": "灼热跳跳蜥",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "蓝冠羽镖客": {
+        "char_id": "trap_1626_aktelet",
+        "name": "蓝冠羽镖客",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "橙冠羽镖客": {
+        "char_id": "trap_1627_aktespt",
+        "name": "橙冠羽镖客",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
     "十四章机制控制器": {
         "char_id": "trap_162_lrctrl",
         "name": "十四章机制控制器",
@@ -6663,9 +7343,145 @@
         "sub_profession_id": "notchar2",
         "needs_direction": false
     },
+    "密林锋脊裂兽": {
+        "char_id": "trap_1631_akraget",
+        "name": "密林锋脊裂兽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "枯焦锋脊裂兽": {
+        "char_id": "trap_1632_akrgspt",
+        "name": "枯焦锋脊裂兽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "深林伪形兽": {
+        "char_id": "trap_1633_akrbt",
+        "name": "深林伪形兽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "赤黑伪形兽": {
+        "char_id": "trap_1634_akrbsp",
+        "name": "赤黑伪形兽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "浪花小壳蟹": {
+        "char_id": "trap_1635_akblcr",
+        "name": "浪花小壳蟹",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "熔火小壳蟹": {
+        "char_id": "trap_1636_akrdcr",
+        "name": "熔火小壳蟹",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "寒山大角驮兽": {
+        "char_id": "trap_1637_akickb",
+        "name": "寒山大角驮兽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "锐爪巨翼兽": {
+        "char_id": "trap_1638_akdrgn",
+        "name": "锐爪巨翼兽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "温和驮兽": {
+        "char_id": "trap_1639_akkabi",
+        "name": "温和驮兽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "未定义石兽": {
+        "char_id": "trap_1645_akmndx",
+        "name": "未定义石兽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "青花": {
+        "char_id": "trap_1646_akqhc",
+        "name": "青花",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "赤霞": {
+        "char_id": "trap_1647_akqhsp",
+        "name": "赤霞",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "不知足吞噬者": {
+        "char_id": "trap_1648_akpeat",
+        "name": "不知足吞噬者",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "钵海收割者": {
+        "char_id": "trap_1649_akflwr",
+        "name": "钵海收割者",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
     "振奋荣光": {
         "char_id": "trap_164_lrsiege",
         "name": "振奋荣光",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "孤独的巨像": {
+        "char_id": "trap_1650_aktstn",
+        "name": "孤独的巨像",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "“酩酊”": {
+        "char_id": "trap_1651_akmdbf",
+        "name": "“酩酊”",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "酩酊": {
+        "char_id": "trap_1651_akmdbf",
+        "name": "酩酊",
         "profession": "TRAP",
         "profession_display": "装置",
         "sub_profession_id": "notchar2",
@@ -6712,7 +7528,7 @@
         "needs_direction": false
     },
     "“宝箱”": {
-        "char_id": "trap_178_trrbox",
+        "char_id": "trap_172_trbox",
         "name": "“宝箱”",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -6914,6 +7730,14 @@
     "猛兽能量饮料": {
         "char_id": "trap_199_muulrg",
         "name": "猛兽能量饮料",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "可露希尔商店trap": {
+        "char_id": "trap_2000_acclsr",
+        "name": "可露希尔商店trap",
         "profession": "TRAP",
         "profession_display": "装置",
         "sub_profession_id": "notchar2",
@@ -7200,7 +8024,7 @@
         "needs_direction": false
     },
     "狭路相逢": {
-        "char_id": "trap_767_duelcdt",
+        "char_id": "trap_239_dyffgd",
         "name": "狭路相逢",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -7210,6 +8034,46 @@
     "聚宝斋": {
         "char_id": "trap_241_dyldlz",
         "name": "聚宝斋",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "温暖的巢穴": {
+        "char_id": "trap_242_fshcave",
+        "name": "温暖的巢穴",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "路过的磐蟹": {
+        "char_id": "trap_243_tempturn",
+        "name": "路过的磐蟹",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "源石盔甲": {
+        "char_id": "trap_244_superstar",
+        "name": "源石盔甲",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "鲍勃之选": {
+        "char_id": "trap_245_booster",
+        "name": "鲍勃之选",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "自助饮品机": {
+        "char_id": "trap_246_bigbtle",
+        "name": "自助饮品机",
         "profession": "TRAP",
         "profession_display": "装置",
         "sub_profession_id": "notchar2",
@@ -7735,6 +8599,94 @@
         "sub_profession_id": "notchar2",
         "needs_direction": false
     },
+    "绒绒云团": {
+        "char_id": "trap_319_shpvas",
+        "name": "绒绒云团",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "丰饶树冢": {
+        "char_id": "trap_320_shtlbx",
+        "name": "丰饶树冢",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "恶笼草": {
+        "char_id": "trap_321_shnbox",
+        "name": "恶笼草",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "畸变恶笼草": {
+        "char_id": "trap_322_shrbox",
+        "name": "畸变恶笼草",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "箱型恶笼草": {
+        "char_id": "trap_323_shsbox",
+        "name": "箱型恶笼草",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "源阶方模块": {
+        "char_id": "trap_324_shmbmb",
+        "name": "源阶方模块",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "“危朽”": {
+        "char_id": "trap_325_shfort",
+        "name": "“危朽”",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "危朽": {
+        "char_id": "trap_325_shfort",
+        "name": "危朽",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "“崩解”": {
+        "char_id": "trap_326_shruin",
+        "name": "“崩解”",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "崩解": {
+        "char_id": "trap_326_shruin",
+        "name": "崩解",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "坎诺特保险柜": {
+        "char_id": "trap_327_shchst",
+        "name": "坎诺特保险柜",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
     "泄漏标记": {
         "char_id": "trap_329_rift",
         "name": "泄漏标记",
@@ -7746,6 +8698,126 @@
     "演出望": {
         "char_id": "trap_330_ycwang",
         "name": "演出望",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "基质合成台": {
+        "char_id": "trap_331_spksum",
+        "name": "基质合成台",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "不甘的火": {
+        "char_id": "trap_332_blkcan",
+        "name": "不甘的火",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "邮箱": {
+        "char_id": "trap_334_agmbox",
+        "name": "邮箱",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "全场总攻击": {
+        "char_id": "trap_335_totalattack",
+        "name": "全场总攻击",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "能量束发生台": {
+        "char_id": "trap_338_almytw",
+        "name": "能量束发生台",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "“再度绽放”": {
+        "char_id": "trap_339_tchray",
+        "name": "“再度绽放”",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "再度绽放": {
+        "char_id": "trap_339_tchray",
+        "name": "再度绽放",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "“觉醒道标”": {
+        "char_id": "trap_340_dctnode",
+        "name": "“觉醒道标”",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "觉醒道标": {
+        "char_id": "trap_340_dctnode",
+        "name": "觉醒道标",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "自爆榴弹": {
+        "char_id": "trap_341_dsjtzd",
+        "name": "自爆榴弹",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "翻板": {
+        "char_id": "trap_342_dsjhye",
+        "name": "翻板",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "祭台": {
+        "char_id": "trap_343_shmetr",
+        "name": "祭台",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "探险者": {
+        "char_id": "trap_344_shadvr",
+        "name": "探险者",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "沉沦的探险者": {
+        "char_id": "trap_345_shadvt",
+        "name": "沉沦的探险者",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "紧急部署信标": {
+        "char_id": "trap_346_msos",
+        "name": "紧急部署信标",
         "profession": "TRAP",
         "profession_display": "装置",
         "sub_profession_id": "notchar2",
@@ -7768,7 +8840,7 @@
         "needs_direction": false
     },
     "蟹蟹抽水泵": {
-        "char_id": "trap_553_xb2wfty",
+        "char_id": "trap_403_wfactory",
         "name": "蟹蟹抽水泵",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -7808,7 +8880,7 @@
         "needs_direction": false
     },
     "杂木林": {
-        "char_id": "trap_516_xb2wod",
+        "char_id": "trap_409_xbwood",
         "name": "杂木林",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -7816,7 +8888,7 @@
         "needs_direction": false
     },
     "巨大岩石": {
-        "char_id": "trap_517_xb2stn",
+        "char_id": "trap_410_xbstone",
         "name": "巨大岩石",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -7824,7 +8896,7 @@
         "needs_direction": false
     },
     "奇异矿脉": {
-        "char_id": "trap_518_xb2irn",
+        "char_id": "trap_411_xbiron",
         "name": "奇异矿脉",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -7848,7 +8920,7 @@
         "needs_direction": false
     },
     "灌木丛": {
-        "char_id": "trap_532_xb2shb",
+        "char_id": "trap_414_vegetation",
         "name": "灌木丛",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -7864,7 +8936,7 @@
         "needs_direction": false
     },
     "埋没金属箱": {
-        "char_id": "trap_623_xb2fke",
+        "char_id": "trap_416_gtreasure",
         "name": "埋没金属箱",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -7912,7 +8984,7 @@
         "needs_direction": false
     },
     "宝刺金属箱": {
-        "char_id": "trap_531_xb2str",
+        "char_id": "trap_422_streasure",
         "name": "宝刺金属箱",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8056,7 +9128,7 @@
         "needs_direction": false
     },
     "简易弩台": {
-        "char_id": "trap_630_xb2als",
+        "char_id": "trap_440_xbalis",
         "name": "简易弩台",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8152,7 +9224,7 @@
         "needs_direction": false
     },
     "荧光棒": {
-        "char_id": "trap_621_xb2flr",
+        "char_id": "trap_451_xbflare",
         "name": "荧光棒",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8160,7 +9232,7 @@
         "needs_direction": false
     },
     "捕猎笼": {
-        "char_id": "trap_597_xb2cage",
+        "char_id": "trap_452_xbcage",
         "name": "捕猎笼",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8200,7 +9272,7 @@
         "needs_direction": false
     },
     "高台工事": {
-        "char_id": "trap_629_xb2frt",
+        "char_id": "trap_457_xbfort",
         "name": "高台工事",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8224,7 +9296,7 @@
         "needs_direction": false
     },
     "澄亮矿脉": {
-        "char_id": "trap_519_xb2dmn",
+        "char_id": "trap_460_xbdiam",
         "name": "澄亮矿脉",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8296,7 +9368,7 @@
         "needs_direction": false
     },
     "猎获笼": {
-        "char_id": "trap_640_xbcbag2",
+        "char_id": "trap_475_xbcbag",
         "name": "猎获笼",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8376,7 +9448,7 @@
         "needs_direction": false
     },
     "大型兽栏": {
-        "char_id": "trap_603_xb2ofnc2",
+        "char_id": "trap_487_xblfen",
         "name": "大型兽栏",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8640,7 +9712,7 @@
         "needs_direction": false
     },
     "补给车出发站台": {
-        "char_id": "trap_615_xb2osta",
+        "char_id": "trap_525_xb2sta",
         "name": "补给车出发站台",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8648,7 +9720,7 @@
         "needs_direction": false
     },
     "补给车中转站台": {
-        "char_id": "trap_616_xb2osit",
+        "char_id": "trap_526_xb2sit",
         "name": "补给车中转站台",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8656,7 +9728,7 @@
         "needs_direction": false
     },
     "补给车终点站台": {
-        "char_id": "trap_617_xb2otml",
+        "char_id": "trap_527_xb2tml",
         "name": "补给车终点站台",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8664,7 +9736,7 @@
         "needs_direction": false
     },
     "补给车转角轨道": {
-        "char_id": "trap_634_xb2ocrv",
+        "char_id": "trap_529_xb2crv",
         "name": "补给车转角轨道",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8672,7 +9744,7 @@
         "needs_direction": false
     },
     "补给车直行轨道": {
-        "char_id": "trap_633_xb2otrk",
+        "char_id": "trap_529_xb2trk",
         "name": "补给车直行轨道",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8760,7 +9832,7 @@
         "needs_direction": false
     },
     "稻谷种植槽": {
-        "char_id": "trap_599_xb2ofmf2",
+        "char_id": "trap_544_xb2fmr",
         "name": "稻谷种植槽",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8768,7 +9840,7 @@
         "needs_direction": false
     },
     "亚麻种植槽": {
-        "char_id": "trap_598_xb2ofmr2",
+        "char_id": "trap_545_xb2fmf",
         "name": "亚麻种植槽",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8776,7 +9848,7 @@
         "needs_direction": false
     },
     "稻谷幼苗": {
-        "char_id": "trap_600_xb2ofmr",
+        "char_id": "trap_546_xb2fmr2",
         "name": "稻谷幼苗",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8784,7 +9856,7 @@
         "needs_direction": false
     },
     "亚麻幼苗": {
-        "char_id": "trap_601_xb2ofmf",
+        "char_id": "trap_547_xb2fmf2",
         "name": "亚麻幼苗",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8792,7 +9864,7 @@
         "needs_direction": false
     },
     "营养液喷洒器": {
-        "char_id": "trap_607_xb2ospk",
+        "char_id": "trap_548_xb2spk",
         "name": "营养液喷洒器",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8808,7 +9880,7 @@
         "needs_direction": false
     },
     "引雷针": {
-        "char_id": "trap_614_xb2oltr",
+        "char_id": "trap_550_xb2ltr",
         "name": "引雷针",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8816,7 +9888,7 @@
         "needs_direction": false
     },
     "小型兽栏": {
-        "char_id": "trap_602_xb2ofnc",
+        "char_id": "trap_551_xb2fnc",
         "name": "小型兽栏",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8840,7 +9912,7 @@
         "needs_direction": false
     },
     "澄澈清泉": {
-        "char_id": "trap_610_xb2ofnt",
+        "char_id": "trap_557_xb2fnt",
         "name": "澄澈清泉",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8848,7 +9920,7 @@
         "needs_direction": false
     },
     "清幽盆栽": {
-        "char_id": "trap_611_xb2oppt",
+        "char_id": "trap_558_xb2ppt",
         "name": "清幽盆栽",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8856,7 +9928,7 @@
         "needs_direction": false
     },
     "简约长椅": {
-        "char_id": "trap_612_xb2obch",
+        "char_id": "trap_559_xb2bch",
         "name": "简约长椅",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8952,7 +10024,7 @@
         "needs_direction": false
     },
     "饮品供给站": {
-        "char_id": "trap_608_xb2ostr",
+        "char_id": "trap_582_xb2dstr",
         "name": "饮品供给站",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8960,7 +10032,7 @@
         "needs_direction": false
     },
     "食品供给站": {
-        "char_id": "trap_618_xb2fostr",
+        "char_id": "trap_583_xb2fstr",
         "name": "食品供给站",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8968,7 +10040,7 @@
         "needs_direction": false
     },
     "药品供给站": {
-        "char_id": "trap_619_xb2omkstr",
+        "char_id": "trap_584_xb2mkstr",
         "name": "药品供给站",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8976,7 +10048,7 @@
         "needs_direction": false
     },
     "工具供给站": {
-        "char_id": "trap_620_xb2ohwstr",
+        "char_id": "trap_585_xb2hwstr",
         "name": "工具供给站",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8984,7 +10056,7 @@
         "needs_direction": false
     },
     "装备供给站": {
-        "char_id": "trap_632_xb2oeqstr",
+        "char_id": "trap_586_xb2eqstr",
         "name": "装备供给站",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -8992,7 +10064,7 @@
         "needs_direction": false
     },
     "迎风招展": {
-        "char_id": "trap_613_xb2osqr",
+        "char_id": "trap_587_xb2sqr",
         "name": "迎风招展",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9016,7 +10088,7 @@
         "needs_direction": false
     },
     "观赏植物": {
-        "char_id": "trap_590_xb2oflr3",
+        "char_id": "trap_590_xb2oflr",
         "name": "观赏植物",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9232,7 +10304,7 @@
         "needs_direction": false
     },
     "阿戈尔示波器": {
-        "char_id": "trap_702_cdabyssb",
+        "char_id": "trap_700_cdabyss",
         "name": "阿戈尔示波器",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9240,7 +10312,7 @@
         "needs_direction": false
     },
     "自适应补给元件": {
-        "char_id": "trap_705_cdcreditb",
+        "char_id": "trap_703_cdcredit",
         "name": "自适应补给元件",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9248,7 +10320,7 @@
         "needs_direction": false
     },
     "镀膜装置导能阀": {
-        "char_id": "trap_708_cdshieldb",
+        "char_id": "trap_706_cdshield",
         "name": "镀膜装置导能阀",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9304,7 +10376,7 @@
         "needs_direction": false
     },
     "能量扰动放大器": {
-        "char_id": "trap_716_cdaltarb",
+        "char_id": "trap_714_cdaltar",
         "name": "能量扰动放大器",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9312,7 +10384,7 @@
         "needs_direction": false
     },
     "战术装备整理箱": {
-        "char_id": "trap_719_cddiffb",
+        "char_id": "trap_717_cddiff",
         "name": "战术装备整理箱",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9320,7 +10392,7 @@
         "needs_direction": false
     },
     "便携式医疗设备": {
-        "char_id": "trap_722_cdhealb",
+        "char_id": "trap_720_cdheal",
         "name": "便携式医疗设备",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9328,7 +10400,7 @@
         "needs_direction": false
     },
     "溢能回收转化器": {
-        "char_id": "trap_725_cdcvrtb",
+        "char_id": "trap_723_cdcvrt",
         "name": "溢能回收转化器",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9336,7 +10408,7 @@
         "needs_direction": false
     },
     "战地援护无人机": {
-        "char_id": "trap_728_cdroneb",
+        "char_id": "trap_726_cdrone",
         "name": "战地援护无人机",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9344,7 +10416,7 @@
         "needs_direction": false
     },
     "竞技记录分析仪": {
-        "char_id": "trap_734_cdkzmrb",
+        "char_id": "trap_729_cdkzmr",
         "name": "竞技记录分析仪",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9384,7 +10456,7 @@
         "needs_direction": false
     },
     "可充能督战音响": {
-        "char_id": "trap_738_merchab",
+        "char_id": "trap_736_mercha",
         "name": "可充能督战音响",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9392,7 +10464,7 @@
         "needs_direction": false
     },
     "智能空域控制机": {
-        "char_id": "trap_741_sniperb",
+        "char_id": "trap_739_sniper",
         "name": "智能空域控制机",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9400,7 +10472,7 @@
         "needs_direction": false
     },
     "速冷喷雾发射台": {
-        "char_id": "trap_744_gasbotb",
+        "char_id": "trap_742_gasbot",
         "name": "速冷喷雾发射台",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9424,7 +10496,7 @@
         "needs_direction": false
     },
     "尖端研究成果共享终端": {
-        "char_id": "trap_748_cdrhineb",
+        "char_id": "trap_746_cdrhine",
         "name": "尖端研究成果共享终端",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9432,7 +10504,7 @@
         "needs_direction": false
     },
     "声波记录扩音器": {
-        "char_id": "trap_751_cd1punchb",
+        "char_id": "trap_749_cd1punch",
         "name": "声波记录扩音器",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9440,7 +10512,7 @@
         "needs_direction": false
     },
     "法术调和能量场": {
-        "char_id": "trap_754_cdcasterb",
+        "char_id": "trap_752_cdcaster",
         "name": "法术调和能量场",
         "profession": "TRAP",
         "profession_display": "装置",
@@ -9730,6 +10802,38 @@
     "宿怒": {
         "char_id": "trap_791_dytfre",
         "name": "宿怒",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "“主动脉”支援系统": {
+        "char_id": "trap_792_healbf",
+        "name": "“主动脉”支援系统",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "主动脉支援系统": {
+        "char_id": "trap_792_healbf",
+        "name": "主动脉支援系统",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "抑制解除模组": {
+        "char_id": "trap_793_healbfa",
+        "name": "抑制解除模组",
+        "profession": "TRAP",
+        "profession_display": "装置",
+        "sub_profession_id": "notchar2",
+        "needs_direction": false
+    },
+    "血浆活化模组": {
+        "char_id": "trap_794_healbfb",
+        "name": "血浆活化模组",
         "profession": "TRAP",
         "profession_display": "装置",
         "sub_profession_id": "notchar2",

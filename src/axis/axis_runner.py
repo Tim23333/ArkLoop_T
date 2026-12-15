@@ -1,6 +1,7 @@
 import time
 from typing import Any, Callable, Dict, List, Optional
 
+from src import game_client
 from src.cache import get_map_by_code, get_map_by_name
 from src.config import PerformActionConfig as actionconfig
 from src.axis.playback_controller import (
@@ -210,6 +211,8 @@ class AxisRunner:
             raise ErrorToLog(
                 "时间源 WS 未连接，无法回放。请在设置中配置正确的 WS 地址并启动游戏时间服务。"
             )
+        ws.target_sample(game_client.TARGET)
+        game_client.prepare_input()
         self._apply_settings()
         map_data = self._load_map()
         view_data_front = transform_map_to_view(map_data, False)
@@ -242,25 +245,28 @@ class AxisRunner:
         if self.autoenter and not self.is_paused():
             auto_enter()
 
-        # If the game frame is from a previous battle (high value), wait for
-        # it to reset to 0 — the WS frame_count resets when a new battle starts.
-        initial_frame = get_game_time()
-        if initial_frame > 30 and self.frame_offset <= 0:
-            logger.info(
-                f"[playback] game frame is {initial_frame}, waiting for new battle (frame reset to 0)..."
-            )
+        # A v2 client can miss the first frames. A different session is an
+        # authoritative reset even when the first observed frame is above 1.
+        initial = ws.target_sample(game_client.TARGET)
+        if initial.frame > 30 and self.frame_offset <= 0:
+            logger.info(f"Waiting for a fresh battle (current frame {initial.frame})")
             while not self.is_paused():
-                current = get_game_time()
-                if current <= 1:
-                    logger.info(f"[playback] frame reset detected (frame={current}), starting playback")
+                current = ws.target_sample(game_client.TARGET)
+                if current.session != initial.session or current.frame <= 1:
                     break
-                time.sleep(0.05)
+                ws.wait_for_update(0.05)
 
+        if self.is_paused():
+            return
+        with ws.battle(game_client.TARGET):
+            self._run_actions(map_height, map_width, view_data_front, view_data_side,
+                              operator_loc, operator_alias)
+
+    def _run_actions(self, map_height, map_width, view_data_front, view_data_side,
+                     operator_loc, operator_alias):
         # Set up observer for breakpoint checking on every get_game_time() read.
         def _game_time_observer(frame: int) -> None:
             self._check_breakpoints(frame)
-
-        set_game_time_observer(_game_time_observer)
 
         # Skip breakpoints already past the current frame.
         initial_frame = get_game_time()
@@ -272,6 +278,7 @@ class AxisRunner:
                 break
         self._breakpoint_idx = bp_idx
 
+        set_game_time_observer(_game_time_observer)
         try:
             for action in self.actions:
                 if self.is_paused():
@@ -356,12 +363,14 @@ class AxisRunner:
             self.playback.mark_completed()
 
         except ErrorToLog as e:
+            self.playback.mark_failed()
             logger.error(f"Error occurred: {e}")
             if self.show_error is not None:
                 self.show_error(str(e))
         except PlaybackInterrupted:
             logger.info("User-initiated stop while waiting for breakpoint/action")
         except Exception as e:
+            self.playback.mark_failed()
             logger.exception(f"Unhandled runner error: {type(e).__name__}: {e!r}")
             if self.show_error is not None:
                 msg = str(e) or type(e).__name__

@@ -91,7 +91,7 @@ class ResourceService:
 
             from src.cache import get_map_by_code
             from src.logic.calc_view import transform_map_to_view
-            from src.mumu.mumu_vision import capture_game_window
+            from src.game_client import capture_game_window
 
             map_data = get_map_by_code(str(map_code or "").strip())
             if not map_data:

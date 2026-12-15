@@ -5,7 +5,7 @@ from src.logger import logger
 from src.config import GameRatioConfig as ratioconfig
 from src.config import PerformActionConfig as actionconfig
 from src.logic.analyze_time import get_game_time
-from src.mumu.mumu_controller import mouseclick
+from src.game_client import mouseclick
 
 
 def auto_enter() -> None:
@@ -15,13 +15,17 @@ def auto_enter() -> None:
     time.sleep(actionconfig.GENERAL_WAITTIME)
 
     # Try to pause as long as the time started to flow
-    while True:
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
         try:
             frame = get_game_time()
             if frame > 0:
                 break
-        except Exception as e:
+        except RuntimeError:
             pass
+        time.sleep(0.01)
+    else:
+        raise TimeoutError("自动进图等待 Timer 战斗帧超时")
 
     # Now pause
     mouseclick(ratioconfig.PAUSE_BUTTON_RATIO)

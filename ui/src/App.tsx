@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BattleConsole } from './components/BattleConsole'
+import { ControlHeader } from './components/ControlHeader'
+import { useRuntime } from './hooks/useRuntime'
+import './styles/console.css'
 import { Sidebar } from './components/Sidebar'
 import { Workspace } from './components/Workspace'
 import { Timeline } from './components/Timeline'
@@ -57,6 +61,9 @@ export default function App() {
     wsStatus,
   } = useBackend()
 
+  const [live, setLive] = useState(true)
+  const { control, runtime, changing, error, toggle } = useRuntime(api, live)
+
   // ── init ────────────────────────────────────────────────────
   const [isLoading, setIsLoading] = useState(false)
   const [loadingDone, setLoadingDone] = useState(false)
@@ -82,9 +89,9 @@ export default function App() {
   // ── map data (for new timeline dialog) ────────
   const [mapList, setMapList] = useState<Array<{ code: string; name: string }>>([])
   useEffect(() => {
-    if (!api) return
+    if (!api || live) return
     listMaps().then(setMapList).catch(() => {})
-  }, [api, listMaps])
+  }, [api, listMaps, live])
 
   const [showNewTimelineDialog, setShowNewTimelineDialog] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -96,9 +103,9 @@ export default function App() {
   }, [listTimelinePresets])
 
   useEffect(() => {
-    if (!api) return
+    if (!api || live) return
     refreshPresets()
-  }, [api, refreshPresets])
+  }, [api, refreshPresets, live])
 
   // ── timeline list ────────────────────────────────────────────
   const [timelines, setTimelines] = useState<string[]>([])
@@ -118,10 +125,10 @@ export default function App() {
   }, [listTimelines])
 
   useEffect(() => {
-    if (!api) return
+    if (!api || live) return
     refreshTimelines()
     getPinnedTimelines().then(setPinnedLocal).catch(() => {})
-  }, [api, refreshTimelines, getPinnedTimelines])
+  }, [api, refreshTimelines, getPinnedTimelines, live])
 
   const handleSelectTimeline = useCallback(
     async (name: string) => {
@@ -414,14 +421,16 @@ export default function App() {
     if (!selectedTimeline || isPlaying || isRecording) return
     try {
       const bps = timelineSettings.breakpoints ?? []
-      await startPlayback(
+      setIsPlaying(true)
+      const started = await startPlayback(
         selectedTimeline,
         autoEnter,
         frameOffset,
         bps,
       )
-      setIsPlaying(true)
+      if (!started) setIsPlaying(false)
     } catch (e) {
+      setIsPlaying(false)
       console.error(e)
     }
   }, [selectedTimeline, isPlaying, isRecording, autoEnter, startPlayback, frameOffset, timelineSettings])
@@ -586,7 +595,14 @@ export default function App() {
     isPlaying,
   })
   return (
-    <div className="w-full h-full min-w-[946px] bg-root flex flex-col overflow-hidden">
+    <div className={'w-full h-full bg-root flex flex-col overflow-hidden' + (live ? '' : ' min-w-[946px]')}>
+      <ControlHeader live={live} onSwitch={setLive} onSettings={() => setShowSettings(true)}
+        control={control} changing={changing} manual={isPlaying || isRecording} onToggle={toggle} />
+      {error && <div className="shrink-0 text-xs text-red-300 bg-red-950 px-4 py-1 truncate" title={error}>{error}</div>}
+      {live ? (
+        <BattleConsole api={api} runtime={runtime} connected={wsConnected} manual={isPlaying || isRecording}
+          operators={operatorList} captureGrid={captureWithGrid} getAvatar={getAvatarUrl} />
+      ) : <>
       {/* Top: sidebar + workspace — flex-[11] to make timeline ~0.8× smaller */}
       <div className="flex flex-[11] min-h-0">
         <Sidebar
@@ -607,6 +623,7 @@ export default function App() {
           onOpenSettings={() => setShowSettings(true)}
         />
         <Workspace
+          api={api}
           mapCode={timelineSettings.map_code}
           onCapture={captureWithGrid}
           wsTimeSec={gameTimeSec}
@@ -720,6 +737,7 @@ export default function App() {
         />
       </div>
 
+      </>}
       {showNewTimelineDialog && (
         <NewTimelineDialog
           maps={mapList}

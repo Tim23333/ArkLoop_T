@@ -2,9 +2,7 @@ import json
 import os
 import sys
 import win32gui
-import win32con
 import ctypes
-import time
 
 from src.logger import logger
 from src.config import MuMuEmulatorConfig as config
@@ -121,9 +119,6 @@ def _refresh() -> tuple[int, int]:
     _parent_cache, _handle_cache = parent, sub
     if parent and sub:
         logger.info(f"MuMu window resolved: handle={sub} parent={parent} (name={parent_name!r})")
-        if win32gui.IsIconic(parent):
-            win32gui.ShowWindow(parent, win32con.SW_RESTORE)
-            time.sleep(0.01)
     else:
         logger.warning(
             f"MuMu window not found ({parent_name!r}); capture/control will fail until MuMu is running."
@@ -139,7 +134,7 @@ def get_handle() -> int:
     _, sub = _refresh()
     if not sub:
         raise WindowNotFoundException(
-            f"未找到 MuMu 游戏子窗口（标题={MuMuEmulatorConfig.SUB_WINDOW_NAME!r}）。"
+            f"未找到 MuMu 游戏子窗口（标题={config.SUB_WINDOW_NAME!r}）。"
             "请检查：1) MuMu 是否已启动；2) 设置中的子窗口标题是否与实际一致；"
             "3) 可用 spy++ 或项目提供的命令查看真实子窗口标题。"
         )
@@ -155,10 +150,6 @@ def get_parent_handle() -> int:
     return parent
 
 
-# Initial resolve so a log line at startup tells you whether MuMu was up.
-_refresh()
-
-# Attempt to set the program to be DPI aware to get correct window dimensions
 try:
     # Set the process to be system DPI aware (2: Per-monitor DPI aware)
     ctypes.windll.shcore.SetProcessDpiAwareness(2)

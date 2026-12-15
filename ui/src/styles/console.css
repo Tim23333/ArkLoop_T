@@ -1,0 +1,209 @@
+/* Real-time workspace, sized for the native desktop's 946 × 666 minimum. */
+.control-header, .battle-console {
+  --sky: #65ceff;
+  --subtle: #94a6b7;
+  --surface: #111820;
+  --rule: #26333f;
+  --success: #5de1b5;
+  --gold: #f2c265;
+  --danger: #ff8c90;
+  color: #e2ebf3;
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.control-header, .control-brand, .control-header nav, .control-connections,
+.command-heading, .command-pair, .queue-tabs, .entry-title, .entry-meta,
+.event-line, .unit-strip ul, .unit-strip li, .unit-caption {
+  display: flex;
+  align-items: center;
+}
+.control-header {
+  height: 48px;
+  flex: none;
+  background: #10171e;
+  border-bottom: 1px solid var(--rule);
+  padding: 0 15px;
+  gap: 12px;
+  white-space: nowrap;
+}
+.control-brand { font: 700 17px 'Segoe UI', sans-serif; gap: 7px; margin-right: 12px; }
+.control-brand svg { color: var(--sky); }
+.control-header nav { height: 100%; gap: 4px; }
+.control-header nav button, .queue-tabs button {
+  height: 100%;
+  color: var(--subtle);
+  font-weight: 600;
+  padding: 0 14px;
+  border-bottom: 2px solid transparent;
+}
+.control-header nav button[aria-pressed=true], .queue-tabs button[aria-pressed=true] {
+  color: var(--sky);
+  border-color: var(--sky);
+  background: linear-gradient(transparent, #65ceff0c);
+}
+.control-connections { margin-left: auto; gap: 13px; font-size: 12px; color: #a7b9c8; }
+.control-connections > span + span { padding-left: 13px; border-left: 1px solid #31404e; }
+.control-settings { display: grid; place-items: center; width: 28px; height: 28px; color: #c8dce9; }
+.control-header .console-stop, .control-header .console-primary {
+  height: 29px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.control-header .console-stop { background: #481f27; color: #ffa3a5; border: 1px solid #8f4248; }
+.control-header .console-stop:hover { color: #fff; background: #a52f3b; }
+.control-header nav button:hover, .control-settings:hover, .queue-tabs button:hover { color: #fff; background-color: #21303c; }
+.control-header button:disabled, .command-panel button:disabled { opacity: .43; cursor: not-allowed; }
+.control-header :focus-visible, .battle-console :focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; }
+.console-ready, .status-completed { color: var(--success); }
+.console-gold, .status-running, .status-cancelling, .status-uncertain, .command-note.blocked { color: var(--gold); }
+.status-queued { color: var(--sky); }
+.status-missed, .status-failed, .status-invalidated, .command-panel .failure { color: var(--danger); }
+
+.battle-console {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(303px, 27vw, 396px);
+  gap: 12px;
+  padding: 12px;
+  background: #090e13;
+}
+.battle-console.expanded { grid-template-columns: minmax(0, 1fr); }
+.battle-viewport, .command-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.battle-viewport > .bg-workspace { background: #05080b; border: 0; }
+.battle-viewport > .bg-workspace > :first-child { background: #0c1219; padding-inline: 16px; }
+.battle-status {
+  display: grid;
+  grid-template-columns: minmax(145px, 1fr) repeat(4, max-content);
+  gap: clamp(12px, 1.8vw, 34px);
+  align-items: center;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.stage-id, .clock-status, .battle-metric { display: grid; gap: 3px; }
+.stage-id { border-left: 3px solid var(--sky); padding-left: 11px; grid-template-columns: minmax(0,1fr); }
+.stage-id strong { font-size: 17px; }
+.stage-mode { flex: none; color: var(--sky); font-size: 11px; padding: 1px 5px; background: #193242; border-radius: 3px; }
+.battle-metric span, .clock-status span { font-size: 11px; }
+.battle-metric span { color: var(--subtle); }
+.battle-metric b { font: 600 19px/1.2 Consolas, monospace; letter-spacing: -.4px; }
+.frame-value b { color: var(--sky); min-width: 5ch; }
+.clock-status { justify-items: end; }
+.clock-status b { font-size: 14px; font-weight: 500; }
+.unit-strip { border-top: 1px solid var(--rule); padding: 11px 15px 12px; }
+.unit-strip > div i { display: inline-block; width: 12px; height: 3px; vertical-align: middle; }
+.unit-strip ul { gap: 9px; overflow-x: auto; padding-bottom: 1px; }
+.unit-strip li {
+  flex: 1 0 154px;
+  max-width: 214px;
+  padding: 7px;
+  gap: 9px;
+  border: 1px solid #2c3a48;
+  background: #19232d;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.unit-avatar { display: grid; place-items: center; width: 43px; height: 50px; border-radius: 3px; background: #243545; overflow: hidden; font-size: 18px; }
+.unit-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.unit-meter { height: 3px; margin-top: 3px; background: #354453; }
+.unit-meter i { display: block; height: 100%; }
+.meter-hp { background: var(--success); }
+.meter-low { background: var(--danger); }
+.meter-sp { background: var(--gold); }
+.unit-caption { justify-content: space-between; margin-top: 3px; color: var(--subtle); font: 11px/14px Consolas, 'Microsoft YaHei', monospace; }
+.unit-empty, .line-empty, .queue-empty { color: var(--subtle); text-align: center; font-size: 12px; }
+.unit-empty { padding: 8px; border: 1px dashed #293846; border-radius: 4px; }
+
+.command-panel { font-size: 12px; }
+.command-composer {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 9px;
+  padding: 15px 16px 11px;
+  border-bottom: 1px solid var(--rule);
+}
+.command-heading, .entry-title { justify-content: space-between; gap: 8px; }
+.command-heading { color: var(--subtle); }
+.command-heading h3 { color: #f2f7fc; font-size: 15px; font-weight: 600; }
+.command-heading label { color: #c1d1dd; }
+.command-pair { gap: 9px; margin: 1px 0 7px; }
+.command-composer button, .command-panel input, .command-panel select, .control-connections select {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1d2a36;
+  color: #dce9f4;
+  border: 1px solid #334658;
+  border-radius: 4px;
+  padding-inline: 9px;
+  font-size: 13px;
+}
+.command-composer > button, .command-composer > select, .command-composer > input { flex: none; }
+.command-panel input, .command-panel select, .control-connections select { background: #0c131b; color-scheme: dark; }
+.command-target, .action-options { display: flex; gap: 6px; }
+.command-target button { flex: 0 0 auto; color: #a9cee4; font: 13px Consolas, monospace; }
+.command-target input { font: 15px Consolas, 'Microsoft YaHei', monospace; color: var(--sky); }
+.command-pair button { height: 36px; }
+.command-pair button:first-child svg { color: var(--gold); }
+.command-pair button:last-child svg { color: var(--success); }
+.command-composer button:not(:disabled):hover { border-color: var(--sky); background-color: #253a4b; }
+.control-header .console-primary, .command-composer .console-primary {
+  background: var(--sky);
+  color: #092033;
+  font-weight: 700;
+  border: none;
+  height: 34px;
+}
+.control-header .console-primary:hover, .command-composer .console-primary:not(:disabled):hover { background: #90deff; }
+.command-note { min-height: 18px; overflow-wrap: anywhere; color: var(--subtle); max-height: 54px; overflow-y: auto; }
+.queue-tabs { gap: 8px; height: 41px; flex: none; border-bottom: 1px solid var(--rule); padding-inline: 5px; }
+.queue-tabs button { font-size: 13px; }
+.console-count { color: #afdfff; background: #1b3343; font: 12px Consolas, monospace; border-radius: 3px; padding: 1px 6px; }
+.queue-body { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 12px; }
+.queue-body h4 { font-weight: 500; color: var(--subtle); margin-top: 12px; padding-bottom: 6px; }
+.queue-empty { display: grid; justify-items: center; align-content: center; gap: 10px; height: 100%; }
+.queue-empty svg { color: #435b71; }
+.command-entry { padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.entry-title b { font-weight: 500; font-size: 13px; }
+.entry-title span { flex: none; }
+.entry-meta, .event-line, .command-entry p { color: var(--subtle); }
+.entry-meta { margin-top: 4px; gap: 10px; }
+.entry-meta span { flex: 1; }
+.entry-meta button { color: var(--sky); }
+.entry-meta button:last-child { color: #efa4a7; }
+.entry-meta button:not(:disabled):hover { text-decoration: underline; }
+.command-entry p { overflow-wrap: anywhere; margin-top: 3px; }
+.event-line { gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); color: #b9cbd8; }
+.event-line code { min-width: 5ch; color: var(--subtle); }
+.event-line span:last-child { margin-left: auto; flex: none; }
+@media (max-width: 1100px) {
+  .control-helper { display: none; }
+  .battle-console { gap: 8px; padding: 8px; }
+  .battle-status { gap: 14px; padding: 8px 12px; }
+  .battle-metric b { font-size: 17px; }
+  .unit-strip { padding: 8px 10px; }
+  .unit-strip li { flex-basis: 140px; padding: 5px; gap: 6px; }
+  .unit-avatar { width: 37px; }
+}
+@media (max-height: 700px) {
+  .command-composer { padding-block: 11px 8px; gap: 7px; }
+  .command-pair { margin: 0; }
+  .unit-strip { padding-block: 6px 7px; }
+}

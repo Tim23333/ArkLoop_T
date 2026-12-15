@@ -1,4 +1,6 @@
 {
+  "game_client": "auto",
+  "time_source": {"ws_url": "ws://127.0.0.1:8765/v2/game"},
   "capture_type": "auto",
   "mumu": {
     "install_path": "D:\\Program Files\\Netease\\MuMu Player 12",

@@ -25,7 +25,7 @@ def set_game_time_observer(callback: Optional[Callable[[int], None]]) -> None:
 def get_game_time() -> int:
     """Return current absolute ``frame_count`` from the WS time feed.
 
-    Returns 0 when the feed has never delivered a message.
+    Raises if the active battle clock is unavailable or stale.
 
     This is a snapshot read — no lock, no contention with the recv thread.
     """

@@ -15,7 +15,7 @@ from PIL import Image
 
 from src.config import RecordingConfig as recconfig
 from src.logger import logger
-from src.mumu.mumu_vision import capture_game_window
+from src.game_client import capture_game_window
 
 __all__ = ["FrameSource"]
 

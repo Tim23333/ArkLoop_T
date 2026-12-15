@@ -23,7 +23,7 @@ from typing import Callable, List, Optional
 import win32gui
 from pynput import mouse
 
-from src.mumu.mumu_connection import get_handle, get_parent_handle
+from src.game_client import get_handle, get_parent_handle
 from src.logger import logger
 
 __all__ = ["MouseEvent", "MouseListener"]
@@ -83,10 +83,13 @@ class MouseListener:
         with self._lock:
             return list(self._events)
 
-    def _is_mumu_foreground(self) -> bool:
+    def _is_game_foreground(self) -> bool:
         """Fast inline check used from the hook callback."""
         fg = win32gui.GetForegroundWindow()
-        return fg == get_handle() or fg == get_parent_handle()
+        try:
+            return fg == get_handle() or fg == get_parent_handle()
+        except (RuntimeError, win32gui.error):
+            return False
 
     def _now(self) -> float:
         if self._start_ts is None:
@@ -106,7 +109,7 @@ class MouseListener:
                 logger.exception("Mouse event callback failed")
 
     def _on_click(self, x: int, y: int, button: mouse.Button, pressed: bool) -> None:
-        if not self._is_mumu_foreground():
+        if not self._is_game_foreground():
             return
 
         button_name = button.name if hasattr(button, "name") else str(button)
@@ -130,7 +133,7 @@ class MouseListener:
         # Avoid all overhead when no button is held.
         if not self._pressed_buttons:
             return
-        if not self._is_mumu_foreground():
+        if not self._is_game_foreground():
             return
 
         self._record(
@@ -143,7 +146,7 @@ class MouseListener:
         )
 
     def _on_scroll(self, x: int, y: int, dx: int, dy: int) -> None:
-        if not self._is_mumu_foreground():
+        if not self._is_game_foreground():
             return
 
         self._record(

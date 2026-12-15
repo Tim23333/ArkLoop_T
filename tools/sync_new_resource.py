@@ -177,6 +177,17 @@ def _resolve_new_or_resource(path_in_out: Path) -> Path | None:
     return None
 
 
+def operator_mapping(chars: dict) -> dict[str, str]:
+    """Prefer playable characters over identically named traps and tokens."""
+    names = {}
+    for key, value in chars.items():
+        name = value["name"]
+        for alias in (name, name.replace("“", "").replace("”", "")):
+            if alias not in names or (key.startswith("char_") and not names[alias].startswith("char_")):
+                names[alias] = key
+    return names
+
+
 def generate_mappings():
     # 对应 tools/process_overview.py
     overview_path = _resolve_new_or_resource(OUT / "map" / "overview.json")
@@ -205,14 +216,7 @@ def generate_mappings():
     operator_mapping_path = OUT / "operator_mapping.json"
     if battle_path:
         battle = json.loads(battle_path.read_text(encoding="utf-8"))
-        name_map = {}
-        for key, val in battle["chars"].items():
-            name = val["name"]
-            name_map[name] = key
-            # 同时保存一份去掉弯引号的版本（与原脚本行为一致）
-            quoteless = name.replace("“", "").replace("”", "")
-            if quoteless != name:
-                name_map[quoteless] = key
+        name_map = operator_mapping(battle["chars"])
         operator_mapping_path.write_text(
             json.dumps(name_map, ensure_ascii=False, indent=4),
             encoding="utf-8",

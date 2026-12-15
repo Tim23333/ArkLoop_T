@@ -2,6 +2,8 @@ import cv2
 import json
 import os
 import glob
+from functools import lru_cache
+from pathlib import Path
 import numpy as np
 from typing import List, Dict, Any, Callable
 
@@ -140,13 +142,35 @@ def process_avatar(path: str) -> np.ndarray:
     return avatar[starty : starty + cropy, startx : startx + cropx]
 
 
-def load_avatars(oper_name: str) -> None:
-    def load_func(paths: List[str]) -> List[np.ndarray]:
-        return [process_avatar(path) for path in paths]
+@lru_cache(maxsize=1)
+def _avatar_index() -> dict[str, list[str]]:
+    # MAA includes several forms under one display name (e.g. Amiya).
+    # Index filenames once, matching whole IDs rather than substrings.
+    chars = load_mapping("battle_data.json")["chars"]
+    ids = set(OPERATOR_MAPPING.values()) | set(chars)
+    files = {}
+    for path in sorted((Path(RESOURCE_PATH) / "avatar").glob("*.png")):
+        key = path.stem
+        while key and key not in ids:
+            key = key.rpartition("_")[0]
+        if key:
+            files.setdefault(key, []).append(str(path))
+    grouped = {}
+    for key, row in chars.items():
+        if key.startswith("char_"):
+            grouped.setdefault(row["name"], []).extend(files.get(key, []))
+    return {
+        name: grouped.get(chars[key]["name"], []) if key.startswith("char_") and key in chars
+        else files.get(key, [])
+        for name, key in OPERATOR_MAPPING.items()
+    }
 
-    avatars[oper_name] = load_resource(
-        oper_name, OPERATOR_MAPPING, os.path.join(RESOURCE_PATH, "avatar"), load_func
-    )
+
+def load_avatars(oper_name: str) -> None:
+    paths = _avatar_index().get(oper_name)
+    if not paths:
+        raise FileNotFoundError(f"No avatar for {oper_name}")
+    avatars[oper_name] = [process_avatar(path) for path in paths]
     if DebugConfig.LOG_RESOURCE_LOAD:
         logger.info(f"Loaded avatars for {oper_name}")
 
@@ -188,7 +212,8 @@ def get_map_by_name(map_name: str) -> Dict[str, Any]:
 
 
 def replace_avatar(oper_name: str, avatar: np.ndarray) -> None:
-    avatars[oper_name] = [avatar]
+    # Keep other skins available when the team changes between battles.
+    avatars[oper_name] = [avatar] + [a for a in avatars[oper_name] if a is not avatar]
 
 
 def load_unit_metadata() -> None:

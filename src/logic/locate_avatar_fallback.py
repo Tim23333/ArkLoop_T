@@ -7,8 +7,7 @@ from src.logic.action import Action
 from src.logger import logger
 from src.maa.recognizer import MaaRecognizer
 from src.maa.slot_layout import compute_mouse_zones, deduplicate_slot_flags
-from src.mumu.mumu_controller import mouseclick
-from src.mumu.mumu_vision import capture_game_window
+from src.game_client import capture_game_window, mouseclick
 from src.utils.error_to_log import ErrorToLog
 
 

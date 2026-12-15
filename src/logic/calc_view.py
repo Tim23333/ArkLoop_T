@@ -3,15 +3,16 @@ import math
 from typing import List, Tuple, Dict, Any, Optional
 
 from src.logger import logger
+from src.game_client import projection_ratio
 from src.config import ViewCalculationConfig as viewconfig
 
 # Cache for forward view maps to avoid recomputing the expensive projection.
-# Key: (level["levelId"], side)
-_VIEW_CACHE: Dict[Tuple[str, bool], List[List[Tuple[float, float]]]] = {}
+# Key includes the active client aspect ratio.
+_VIEW_CACHE: Dict[Tuple[str, bool, float], List[List[Tuple[float, float]]]] = {}
 
 
-def _get_view_cache_key(level: Dict[str, Any], side: bool) -> Tuple[str, bool]:
-    return (level.get("levelId", id(level)), side)
+def _get_view_cache_key(level: Dict[str, Any], side: bool) -> Tuple[str, bool, float]:
+    return (level.get("levelId", id(level)), side, projection_ratio())
 
 
 def _build_final_matrix(level: Dict[str, Any], side: bool) -> np.ndarray:
@@ -34,7 +35,7 @@ def _build_final_matrix(level: Dict[str, Any], side: bool) -> np.ndarray:
 
     # Transformation matrices
     perspective_matrix = np.array([
-        [viewconfig.FROM_RATIO / math.tan(20 * DEGREE), 0, 0, 0],
+        [projection_ratio() / math.tan(20 * DEGREE), 0, 0, 0],
         [0, 1 / math.tan(20 * DEGREE), 0, 0],
         [0, 0, -(viewconfig.FAR + viewconfig.NEAR) / (viewconfig.FAR - viewconfig.NEAR), -(viewconfig.FAR * viewconfig.NEAR * 2) / (viewconfig.FAR - viewconfig.NEAR)],
         [0, 0, -1, 0]

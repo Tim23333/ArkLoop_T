@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { Command, ControlStatus, RuntimeState } from '../types/runtime'
 import type { AxisAction, BackendEvent, BackendState, RecognizerState } from '../types'
 
 export interface MapDevice {
@@ -33,6 +34,11 @@ export interface TimelineData {
 }
 
 export interface PyWebviewApi {
+  preview_frame: () => Promise<{ client: 'pc' | 'mumu'; image?: string; error?: string; hold?: boolean }>
+  mcp_status: () => Promise<ControlStatus>
+  runtime_state: () => Promise<RuntimeState>
+  runtime_command: (command: string, args: Record<string, unknown>) => Promise<Command>
+  set_mcp_control: (enabled: boolean, mode?: string, helper?: boolean) => Promise<ControlStatus>
   init_app: () => Promise<{ ok: boolean; error?: string; avatars_loaded?: number }>
   start_recording: (mapCode: string, maxTick?: number, fakeAvatar?: boolean, frameOffset?: number, recognizerState?: RecognizerState, devices?: MapDevice[]) => Promise<void>
   stop_recording: () => Promise<AxisAction[]>
@@ -74,6 +80,7 @@ export interface PyWebviewApi {
 }
 
 export interface AppConfig {
+  game_client?: 'auto' | 'pc' | 'mumu'
   capture_type?: 'auto' | 'mumu' | 'win32' | string
   mumu?: {
     install_path?: string
@@ -87,6 +94,9 @@ export interface AppConfig {
 }
 
 export interface WSStatus {
+  paused?: boolean | null
+  clock_source?: string | null
+  rate_hz?: number | null
   connected?: boolean
   transport_connected?: boolean
   mem_ok?: boolean
@@ -121,7 +131,7 @@ export function useBackend() {
   useEffect(() => {
     const handler = (data: unknown) => {
       const event = data as BackendEvent
-      setEvents((prev) => [...prev, event])
+      if (event.event_type !== 'game_time') setEvents((prev) => [...prev.slice(-99), event])
       if (event.event_type === 'state') {
         // Merge (not replace) so WS fields are preserved.
         setState((prev) => ({ ...(prev ?? {}), ...event.data }) as BackendState)

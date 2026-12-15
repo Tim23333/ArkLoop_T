@@ -23,30 +23,10 @@ def start_state_publisher(
             time.sleep(0.016)  # 16 ms, ~60 Hz
             try:
                 try:
-                    ws = get_ws_time_source()
-                    fc, game_time, mem_ok = ws.latest()
-                    connected = ws.is_fresh()
-                    fc_int = int(fc)
-                    if fc_int >= 0:
-                        push_event(
-                            "game_time",
-                            {
-                                "frame_count": fc_int,
-                                "game_time": float(game_time),
-                                "connected": connected,
-                                "mem_ok": bool(mem_ok),
-                            },
-                        )
-                except Exception:
-                    pass
-
-                try:
                     status = get_ws_time_source().status()
-                    ws_view = {
-                        "connected": status.get("connected"),
-                        "mem_ok": status.get("mem_ok"),
-                        "url": status.get("url"),
-                    }
+                    push_event("game_time", {key: status[key] for key in
+                                            ("frame_count", "game_time", "connected", "mem_ok")})
+                    ws_view = {k: v for k, v in status.items() if k not in ("frame_count", "game_time")}
                     if ws_view != last_ws_status:
                         push_event("ws_status", status)
                         last_ws_status = ws_view

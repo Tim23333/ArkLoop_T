@@ -3,7 +3,7 @@ import cv2
 from src.cache import get_avatars, replace_avatar
 from src.logic.action import Action
 from src.logic.locate_avatar_fallback import locate_avatar_fallback
-from src.mumu.mumu_vision import capture_game_window
+from src.game_client import capture_game_window
 from src.logger import logger
 from src.config import GameRatioConfig as ratioconfig
 from src.config import ImageProcessingConfig as imgconfig

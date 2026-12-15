@@ -28,6 +28,7 @@ from src.config import PerformActionConfig as performconfig
 from src.input.action_recorder import ActionRecorder
 from src.logger import logger
 from src.logic.ws_time_source import get_ws_time_source
+from src import game_client
 from recorder.action_archive import ActionArchive
 from recorder.action_recognizer import ActionType, AvatarMatcher, DirectionType, SemanticAction
 from recorder.action_worker import ActionItem, ActionWorker
@@ -298,15 +299,15 @@ class ActionBackend:
             import win32con
             import win32gui
 
-            from src.mumu.mumu_connection import get_parent_handle
+            from src.game_client import get_parent_handle
 
             parent = get_parent_handle()
-            if parent and win32gui.IsIconic(parent):
+            if game_client.TARGET == "mumu" and parent and win32gui.IsIconic(parent):
                 win32gui.ShowWindow(parent, win32con.SW_RESTORE)
-            if parent:
+            if game_client.TARGET == "mumu" and parent:
                 win32gui.SetForegroundWindow(parent)
         except Exception as exc:
-            logger.warning(f"Failed to bring MuMu to foreground: {exc}")
+            logger.warning(f"Failed to bring game to foreground: {exc}")
 
         # Mouse recorder
         try:
@@ -487,6 +488,7 @@ class ActionBackend:
             return
 
         last_action_count = 0
+        epoch = None
         while self._running and not self._stop_event.is_set():
             try:
                 raw_events = self.recorder.mouse.events
@@ -500,19 +502,18 @@ class ActionBackend:
                         except Exception:
                             frame, frame_ts = (None, 0.0)
 
-                    # Anchor this mouse action to the current frame from WS.
-                    tick_state = None
+                    # Never stamp a new action with a cached frame or mix battles.
                     try:
-                        ws = get_ws_time_source()
-                        ws_frame = ws.get_game_time()
-                        fc, game_time, mem_ok = ws.latest()
-                        tick_state = {
-                            "frame": int(ws_frame),
-                            "game_time": float(game_time),
-                            "connected": bool(mem_ok),
-                        }
-                    except Exception:
-                        tick_state = None
+                        sample = get_ws_time_source().target_sample(game_client.TARGET)
+                    except RuntimeError as exc:
+                        logger.warning(f"录制动作未写入时间轴，{exc}")
+                        continue
+                    if epoch is None:
+                        epoch = sample.epoch
+                    if sample.epoch != epoch:
+                        logger.warning("录制期间 Timer 会话变更，请结束录制后重新开始")
+                        continue
+                    tick_state = {"frame": sample.frame, "game_time": sample.seconds, "connected": True}
 
                     self.action_worker.enqueue(
                         ActionItem(

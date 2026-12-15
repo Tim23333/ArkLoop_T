@@ -6,7 +6,7 @@ from typing import Optional, Tuple
 import win32gui
 
 from src.config import InputRecordingConfig as inputconfig
-from src.mumu.mumu_connection import get_handle
+from src.game_client import get_handle
 from src.logger import logger
 
 __all__ = ["CoordinateMapper", "MappedCoordinates"]

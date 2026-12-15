@@ -70,6 +70,9 @@ sys.path.insert(0, str(project_root))
 from recorder.backend import ActionBackend, write_axis_json
 from recorder.action_recognizer import AvatarMatcher
 from src.desktop.config_service import ConfigService
+from src.desktop.game_control import GameControl
+from src import game_client
+from src.desktop.control_pipe import listen
 from src.desktop.resource_service import ResourceService
 from src.desktop.state_publisher import start_state_publisher
 from src.desktop.timeline_service import TimelineService
@@ -107,6 +110,74 @@ class ArkLoopApi:
         self._last_playback_frame: int = 0
         self._last_playback_state: Dict[str, Any] = {}
         self._mouse_debug = mouse_debug
+        self._ownership = threading.RLock()
+        self._control = GameControl(self._manual_busy, self._ownership)
+        self._listening = False
+
+    def _manual_busy(self):
+        with self._ownership:
+            return self.backend is not None or bool(self._playback_thread and self._playback_thread.is_alive())
+
+    def preview_frame(self):
+        import base64
+        import cv2
+        import win32gui
+        with self._ownership:
+            if (not self._control.enabled and not self._control.lock.locked() and not self.backend
+                    and not (self._playback_thread and self._playback_thread.is_alive())
+                    and not (self._playback_controller and self._playback_controller.game_paused)):
+                game_client.refresh_target()
+            target = game_client.TARGET
+            if self._control.lock.locked():
+                return {"client": target, "hold": True}
+        try:
+            if target == "mumu" and not game_client.get_parent_handle():
+                return {"client": target}
+            if win32gui.IsIconic(game_client.get_parent_handle()):
+                return {"client": target, "error": "请恢复游戏窗口"}
+            frame = game_client.capture_game_window(color=True)
+            preview = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
+            ok, buf = cv2.imencode(".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            if not ok:
+                raise RuntimeError("预览编码失败")
+            return {"client": target, "image": "data:image/jpeg;base64," + base64.b64encode(buf).decode()}
+        except Exception as exc:
+            return {"client": target, "error": str(exc)}
+
+    def runtime_state(self):
+        return self._control.session.state()
+
+    def runtime_command(self, command, args):
+        from src.runtime.session import WRITES
+        if command not in WRITES or not isinstance(args, dict):
+            raise ValueError("不支持的战斗命令")
+        return self._control.dispatch(command, **args)
+
+    def mcp_status(self):
+        return self._control.status()
+
+    def set_mcp_control(self, enabled: bool, mode: str = "post", helper: bool = False):
+        with self._ownership:
+            if not enabled:
+                return self._control.stop()
+            if self.backend or (self._playback_thread and self._playback_thread.is_alive()):
+                raise RuntimeError("请先结束录制和回放")
+            if self._shutdown_started.is_set():
+                raise RuntimeError("ArkLoop 正在退出")
+            if self._control.busy():
+                raise RuntimeError("当前有正在执行或等待中的指令，请先急停")
+            if not self._control.enabled:
+                game_client.refresh_target()
+            if not self._listening:
+                listen(self._control.dispatch)
+                self._listening = True
+            if mode == "touch" and not (helper and game_client.TARGET == "pc"):
+                raise RuntimeError("需要 PC 触控助手")
+            if helper and game_client.TARGET == "pc":
+                from src.pc_client import enable_helper
+                enable_helper(touch=mode == "touch")
+            self._control.enable(mode)
+            return self._control.status()
 
     # ------------------------------------------------------------------
     # Recording lifecycle
@@ -120,7 +191,9 @@ class ArkLoopApi:
         recognizer_state: Optional[Dict[str, Any]] = None,
         devices: Optional[List[Dict[str, Any]]] = None,
     ) -> None:
-        with self._lock:
+        with self._ownership, self._lock:
+            if self._control.busy():
+                raise RuntimeError("MCP 正在操作窗口，请稍后再试")
             if self.backend is not None:
                 return
 
@@ -263,7 +336,7 @@ class ArkLoopApi:
                 try:
                     self._cached_view_detector = create_side_view_detector()
                     try:
-                        from src.mumu.mumu_vision import capture_game_window
+                        from src.game_client import capture_game_window
                         warm_frame = capture_game_window(ratio=None, color=True)
                         self._cached_view_detector(warm_frame)
                         logger.info("MAA side-view detector pre-warmed (OCR engine loaded)")
@@ -279,7 +352,7 @@ class ArkLoopApi:
             # to the axis without the cold-start lag.
             try:
                 from src.maa import MaaRecognizer
-                from src.mumu.mumu_vision import capture_game_window
+                from src.game_client import capture_game_window
                 frame = capture_game_window(ratio=None, color=True)
                 MaaRecognizer().detect_slot_layout(frame)
                 logger.info("MAA slot-layout detection pre-warmed")
@@ -360,6 +433,12 @@ class ArkLoopApi:
         ``frame_offset`` shifts where in the timeline playback starts (resume
         from pause).  ``breakpoints`` is a list of absolute frame numbers.
         """
+        with self._ownership:
+            if self._control.busy():
+                return False
+            return self._begin_playback(name, autoenter, frame_offset, breakpoints)
+
+    def _begin_playback(self, name, autoenter, frame_offset, breakpoints):
         if self._playback_thread is not None and self._playback_thread.is_alive():
             return False
         path = timelines_dir / name.strip()
@@ -435,6 +514,7 @@ class ArkLoopApi:
                 )
                 runner.run()
             except Exception as exc:
+                controller.mark_failed()
                 logger.exception(f"Playback error: {exc}")
             finally:
                 self._last_playback_state = runner.get_state() if runner is not None else {}
@@ -589,10 +669,16 @@ class ArkLoopApi:
     # ------------------------------------------------------------------
     def debug_pause(self) -> Dict[str, Any]:
         """Toggle game pause and return the result for debugging."""
+        with self._ownership:
+            if self._control.busy():
+                return {"error": "MCP 正在操作窗口，请稍后再试"}
+            return self._debug_pause()
+
+    def _debug_pause(self):
         logger.info("[debug_pause] called")
         try:
-            from src.mumu.mumu_controller import pause as game_pause
-            from src.mumu.mumu_vision import capture_game_window
+            from src.game_client import pause as game_pause
+            from src.game_client import capture_game_window
             from src.maa import MaaRecognizer
         except Exception as exc:
             logger.error(f"[debug_pause] import failed: {exc}")
@@ -647,6 +733,7 @@ class ArkLoopApi:
 
     def _finish_shutdown(self) -> None:
         try:
+            self._control.session.close()
             controller = self._playback_controller
             if controller is not None:
                 controller.request_stop(source="shutdown")
@@ -680,6 +767,7 @@ class ArkLoopApi:
             if self._shutdown_started.is_set():
                 return
             self._shutdown_started.set()
+            self._control.stop()
 
             self._shutdown_thread = threading.Thread(
                 target=self._finish_shutdown,
@@ -717,12 +805,21 @@ def main() -> None:
         height=666,
         resizable=True,
         frameless=False,
-        on_top=True,
+        on_top=False,
         min_size=(946, 666),
         background_color="#0B0F13",
     )
 
     api = ArkLoopApi(window, mouse_debug=debug_mouse)
+
+    if "--no-mcp" not in sys.argv:
+        pc = game_client.TARGET == "pc"
+        try:
+            use_helper = pc and "--no-helper" not in sys.argv
+            mode = "touch" if use_helper and "--pc-touch" in sys.argv else "post"
+            api.set_mcp_control(True, mode, use_helper)
+        except Exception as exc:
+            logger.warning(f"MCP 输入助手尚未启动，保留桌面预览。{exc}")
 
     # Expose API methods to the frontend as window.pywebview.api.*
     window.expose(*[
