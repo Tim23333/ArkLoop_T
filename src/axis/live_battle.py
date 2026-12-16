@@ -4,6 +4,7 @@ import uuid
 
 import cv2
 from src import game_client
+from src.logic.avatar_gpu import match_avatar
 from src.cache import OPERATOR_MAPPING, get_avatars, get_map_by_code
 from src.config import GameRatioConfig
 from src.logic.calc_view import transform_map_to_view
@@ -77,7 +78,7 @@ def find_card(frame, operator):
     for patch in get_avatars(operator):
         for scale, stretch in ((1., 1.), (.9, 1.), (.8, 1.), (.85, 1.), (.9, aspect), (.92, aspect), (1., aspect)):
             template = cv2.resize(patch, None, fx=scale*stretch, fy=scale)
-            _, score, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(bar, template, cv2.TM_CCOEFF_NORMED))
+            score, (x, y) = match_avatar(bar, template)
             if score > best[0]:
                 best = score, (x + template.shape[1]//2, 588 + y + template.shape[0]//2)
     if best[0] < .75:

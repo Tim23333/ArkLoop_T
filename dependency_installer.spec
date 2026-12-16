@@ -5,6 +5,9 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 pip_hiddenimports = collect_submodules('pip')
 pip_datas = collect_data_files('pip', include_py_files=False)
 
+import runpy
+windows_version = runpy.run_path("tools/windows_version.py")["windows_version"]
+
 a = Analysis(
     ['scripts/arkloop_dependency_installer.py'],
     pathex=['.'],
@@ -25,6 +28,7 @@ exe = EXE(
     a.datas,
     [],
     name='ArkLoopDependencyInstaller',
+    version=windows_version('ArkLoopDependencyInstaller'),
     icon='icon.ico',
     debug=False,
     bootloader_ignore_signals=False,

@@ -17,6 +17,5 @@ pywin32-ctypes==0.2.2
 six==1.17.0
 websocket-client>=1.7
 zipp==3.18.1
-# Optional GPU acceleration for avatar template matching — see
-# requirements-gpu.txt.  Omit for a lighter CPU-only dev/build (the matcher
-# falls back to a per-template cv2.matchTemplate loop).
+# Driver-backed GPU matching, with CPU fallback. CUDA Torch remains optional.
+pyopencl==2026.1.5

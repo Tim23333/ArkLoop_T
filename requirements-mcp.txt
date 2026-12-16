@@ -1,3 +1,3 @@
-# Separate stdio adapter, not required by the desktop bundle.
+# Required for the stdio adapter and the Windows release build.
 mcp>=1.30,<2
 pywin32==306

@@ -33,11 +33,12 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import cv2
 import numpy as np
 
-from src.cache import OPERATOR_MAPPING, get_avatars, get_unit_metadata
+from src.cache import OPERATOR_MAPPING, get_avatars, get_unit_metadata, read_avatar_image
 from src.config import GameRatioConfig as ratioconfig
 from src.config import ImageProcessingConfig as imgconfig
 from src.config import InputRecordingConfig as inputconfig
 from src.config import DebugConfig
+from src.logic.avatar_gpu import avatar_gpu
 from src.logic.calc_view import transform_map_to_view, transform_tile_to_view, transform_view_to_map
 from src.logger import logger
 from src.utils.image_io import write_image
@@ -267,11 +268,8 @@ class SemanticAction:
 class AvatarMatcher:
     """Match a patch from the operator area against known avatar templates.
 
-    When PyTorch + CUDA is available, matching runs as a single batched
-    ``F.conv2d`` over ALL templates on the GPU — one kernel instead of N
-    ``cv2.matchTemplate`` calls.  Otherwise it falls back to the original
-    per-template CPU loop.  The matching metric (TM_CCOEFF_NORMED) and the
-    threshold semantics are identical between the two paths.
+    OpenCL and optional CUDA use the same normalized cross-correlation and
+    score threshold as the CPU cv2.matchTemplate loop.
     """
 
     def __init__(self, threshold: float = imgconfig.TEMPLATE_MATCH_THRESHOLD):
@@ -280,6 +278,8 @@ class AvatarMatcher:
         # Template (kernel) size — all avatars are cropped to AVATAR_CROP_SIZE.
         self._th, self._tw = imgconfig.AVATAR_CROP_SIZE
         # GPU batched-match state (built lazily on first match / prewarm).
+        self._opencl = None
+        self._batch = None
         self._torch = None
         self._device = None
         self._gpu_checked = False
@@ -307,47 +307,71 @@ class AvatarMatcher:
 
     def prewarm(self) -> int:
         """Force template load up front (call from init_app to avoid the first
-        deploy paying the full OPERATOR_MAPPING cv2.imread cost). Returns the
+        deploy paying the full template decoding cost). Returns the
         number of operators with at least one template loaded.
 
         Also stages the GPU tensors now so the first deploy doesn't pay the
         one-time stacking/upload cost either.
         """
         templates = self._load_templates()
-        if self._try_init_gpu():
-            self._ensure_gpu_tensors()
+        self._try_init_gpu()
         return sum(1 for v in templates.values() if v)
 
     # ------------------------------------------------------------------
-    # GPU batched matching (PyTorch + CUDA)
-    # ------------------------------------------------------------------
+    # Preflight real device work before reporting GPU mode to the UI.
     def _try_init_gpu(self) -> bool:
-        """Lazy-import torch and detect CUDA.  Returns True if the GPU path is usable.
-
-        Torch is optional: a missing import or no-CPU-only wheel simply keeps
-        the matcher on the original CPU loop.
-        """
         if self._gpu_checked:
             return self._gpu_ready
         self._gpu_checked = True
-        acceleration_mode = os.environ.get("ARKLOOP_AVATAR_ACCELERATION", "auto").lower()
-        if acceleration_mode == "cpu":
+        mode = os.environ.get("ARKLOOP_AVATAR_ACCELERATION", "auto")
+        if mode == "cpu":
             logger.info("AvatarMatcher: CPU mode selected")
             return False
+        backends = (self._init_cuda, self._init_opencl) if mode == "gpu" else (self._init_opencl, self._init_cuda)
+        for initialize in backends:
+            try:
+                if initialize():
+                    self._gpu_ready = True
+                    return True
+            except Exception as exc:
+                logger.warning("AvatarMatcher: %s failed: %s", initialize.__name__, exc)
+                self._release_gpu()
+        logger.info("AvatarMatcher: no usable GPU, using CPU")
+        return False
+
+    def _release_gpu(self):
+        self._gpu_ready = False
+        self._opencl = self._batch = None
+        self._torch = self._device = None
+        self._T_zm = self._norm_t = self._ones = None
+        self._templ_owner = []
+
+    def _init_opencl(self):
+        gpu = avatar_gpu()
+        if gpu is None:
+            return False
+        items = [(name, t) for name, group in self._load_templates().items() for t in group]
+        if not items:
+            return False
+        self._templ_owner, pixels = map(list, zip(*items))
+        self._batch = gpu.prepare(pixels)
+        self._opencl = gpu
+        logger.info("AvatarMatcher: %d templates on OpenCL GPU %s", len(items), gpu.name)
+        return True
+
+    def _init_cuda(self):
         try:
-            import torch  # noqa: F401
-            self._torch = torch
-            if not torch.cuda.is_available():
-                log = logger.warning if acceleration_mode == "gpu" else logger.info
-                log("AvatarMatcher: torch present but CUDA unavailable — CPU path")
-                return False
-            self._device = torch.device("cuda")
-            self._gpu_ready = True
-            logger.info("AvatarMatcher: CUDA available — batched GPU match enabled")
-        except Exception as exc:
-            log = logger.warning if acceleration_mode == "gpu" else logger.info
-            log(f"AvatarMatcher: torch unavailable ({exc!r}) — CPU path")
-        return self._gpu_ready
+            import torch
+        except ImportError:
+            return False
+        if not torch.cuda.is_available():
+            return False
+        self._torch = torch
+        self._device = torch.device("cuda")
+        if not self._ensure_gpu_tensors():
+            return False
+        self._gpu_match(np.zeros((self._th, self._tw), dtype=np.uint8))
+        return True
 
     def _ensure_gpu_tensors(self) -> bool:
         """Stack all templates into GPU tensors once.  Returns False if there is
@@ -495,11 +519,15 @@ class AvatarMatcher:
             return None, 0.0
         if image_gray.ndim == 3:
             image_gray = cv2.cvtColor(image_gray, cv2.COLOR_BGR2GRAY)
-        if self._try_init_gpu() and self._ensure_gpu_tensors():
+        if self._try_init_gpu():
             try:
+                if self._opencl is not None:
+                    index, score, _ = self._opencl.best(image_gray, self._batch)
+                    return (self._templ_owner[index] if score >= self.threshold else None), score
                 return self._gpu_match(image_gray)
             except Exception as exc:
-                logger.debug(f"GPU avatar match failed, falling back to CPU: {exc!r}")
+                logger.warning("GPU avatar match failed, using CPU: %s", exc)
+                self._release_gpu()
         return self._cpu_match(image_gray, templates)
 
     def match_patch(
@@ -1037,7 +1065,7 @@ class ActionRecognizer:
         patch_path = action.get("avatar_patch")
         if patch_path and os.path.isfile(patch_path):
             try:
-                patch = cv2.imread(patch_path, cv2.IMREAD_GRAYSCALE)
+                patch = read_avatar_image(patch_path)
                 if patch is not None and patch.size > 0:
                     oper, score = self.avatar_matcher.match_patch(patch)
                     logger.debug(

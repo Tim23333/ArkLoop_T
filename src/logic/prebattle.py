@@ -8,9 +8,16 @@ from pathlib import Path
 import subprocess
 import sys
 
+from src.logic.external_python import external_python
 from src.logic.grid import map_indices, timer_indices
 
 RESOURCE = Path(__file__).resolve().parents[2] / "resource"
+if getattr(sys, "frozen", False):
+    # Follow the same user-installed resource updates as the desktop.
+    external = Path(sys.executable).parent / "resource"
+    if all((external / name).is_file() for name in
+           ("operator_mapping.json", "level_code_mapping.json", "level_name_mapping.json")):
+        RESOURCE = external
 KINDS = ("stage", "operator", "enemy", "tile", "device", "guide", "search")
 IDENTITY = ("stageId", "code", "levelId", "width", "height", "name")
 SYMBOLS = {0: ".", 1: "G", 2: "H", 3: "*"}
@@ -29,7 +36,7 @@ def _document(kind, query, cli):
     if not script.is_file() or script.suffix.lower() != ".py":
         raise ValueError("知识库入口应为本机 Python 脚本")
     result = subprocess.run(
-        [sys.executable, "-B", "-X", "utf8", str(script), kind, query, "--json"],
+        [external_python(), "-B", "-X", "utf8", str(script), kind, query, "--json"],
         stdin=subprocess.DEVNULL, capture_output=True, timeout=20,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if result.returncode:

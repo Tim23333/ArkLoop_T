@@ -1,4 +1,5 @@
 export interface ControlStatus {
+  avatar_mode?: 'gpu' | 'cpu'
   enabled: boolean
   client: 'pc' | 'mumu'
   input: string

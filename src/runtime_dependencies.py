@@ -40,11 +40,15 @@ def mode_file_path(app_root: Path) -> Path:
     return dependencies_dir(app_root) / MODE_FILE_NAME
 
 
-def read_dependency_mode(app_root: Path, default: str = "cpu") -> str:
+def read_dependency_mode(app_root: Path, default: str = "auto") -> str:
     path = mode_file_path(app_root)
     try:
         with path.open("r", encoding="utf-8-sig") as stream:
-            value = json.load(stream).get("mode", default)
+            data = json.load(stream)
+            # Old builds wrote CPU on every build, independently of user choice.
+            if data.get("source") == "build" and data.get("mode") == "cpu":
+                return "auto"
+            value = data.get("mode", default)
     except (FileNotFoundError, OSError, ValueError, AttributeError):
         return default
     mode = str(value).strip().lower()
@@ -127,8 +131,7 @@ def configure_optional_dependencies(
     frozen: bool,
 ) -> OptionalDependencyState:
     """Configure the selected optional dependency directory before torch import."""
-    default_mode = "cpu" if frozen else "auto"
-    mode = read_dependency_mode(app_root, default=default_mode)
+    mode = read_dependency_mode(app_root)
 
     if mode == "cpu":
         os.environ[ACCELERATION_ENV] = "cpu"
@@ -139,22 +142,11 @@ def configure_optional_dependencies(
             message="CPU avatar recognition selected",
         )
 
-    if mode == "auto":
-        os.environ[ACCELERATION_ENV] = "auto"
-        return OptionalDependencyState(
-            mode="auto",
-            configured=True,
-            site_packages=None,
-            message="Automatic avatar acceleration selection enabled",
-        )
-
+    # The built-in OpenCL backend only needs the graphics driver. Also expose
+    # optional side-by-side CUDA Torch, without starting any installer.
     state = configure_gpu_dependencies(app_root, frozen=frozen)
-    if not state.configured:
-        os.environ[ACCELERATION_ENV] = "cpu"
-        return OptionalDependencyState(
-            mode="gpu",
-            configured=False,
-            site_packages=state.site_packages,
-            message="GPU mode selected, but the external torch package is missing; using CPU",
-        )
-    return state
+    os.environ[ACCELERATION_ENV] = mode
+    return OptionalDependencyState(
+        mode=mode, configured=True, site_packages=state.site_packages if state.configured else None,
+        message="GPU-first avatar recognition enabled (automatic CPU fallback)",
+    )

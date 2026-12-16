@@ -6,15 +6,17 @@
 
 ## 连接
 
-当前支持 Windows 源码工作区。先安装 requirements.txt 与 requirements-mcp.txt，并在 ui 目录执行 npm run build。
+Windows v2.0.0 发布包自带 `ArkLoopMCP.exe` 与 `ArkLoopInputHelper.exe`。完整解压后打开 `ArkLoop.exe`，在顶部点击「MCP 接入说明」，把说明复制或另存后发给 AI。也可以直接发送 [通用说明](ArkLoop-MCP.md) 并告知解压路径。
+
+使用源码工作区时，先安装 requirements.txt 与 requirements-mcp.txt，并在 ui 目录执行 npm run build。
 
 ~~~powershell
 .\.venv\Scripts\python.exe scripts\arkloop_webview.py
 ~~~
 
-桌面默认开启 MCP，指令经标准输入输出适配器和限本机当前 Windows 用户的命名管道传递。PC 端仅输入助手请求 UAC，桌面进程和 MCP 适配器保持普通权限。触控助手额外支持仅对已绑定的方舟主窗口使用 PrintWindow 截取客户区。助手不接受任意程序、任意键码或脚本。关闭 ArkLoop 或点击急停可终止助手。只有本地桌面可重新启用。启动时用 --no-mcp 禁用服务，--no-helper 可跳过输入助手。冻结程序尚未打包独立助手。
+桌面默认开启 MCP，指令经标准输入输出适配器和限本机当前 Windows 用户的命名管道传递。PC 端仅输入助手请求 UAC，桌面进程和 MCP 适配器保持普通权限。触控助手额外支持仅对已绑定的方舟主窗口使用 PrintWindow 截取客户区。助手不接受任意程序、任意键码或脚本。关闭 ArkLoop 或点击急停可终止助手。只有本地桌面可重新启用。启动时用 --no-mcp 禁用服务，--no-helper 可跳过输入助手。
 
-如果尚未注册，MCP 客户端的 command 使用当前仓库 .venv/Scripts/python.exe 的绝对路径，args 填 scripts/arkloop_mcp.py 的绝对路径。桌面使用自动模式时优先 PC，其次 MuMu，绑定期间保持目标。若先开工具后开游戏，检查客户端标识后再开始操作。切换客户端设置后重启。
+源码模式如果尚未注册，MCP 客户端的 command 使用当前仓库 .venv/Scripts/python.exe 的绝对路径，args 填 scripts/arkloop_mcp.py 的绝对路径。桌面使用自动模式时优先 PC，其次 MuMu，绑定期间保持目标。若先开工具后开游戏，检查客户端标识后再开始操作。切换客户端设置后重启。
 
 ~~~powershell
 .\.venv\Scripts\python.exe tools\mcp_probe.py list

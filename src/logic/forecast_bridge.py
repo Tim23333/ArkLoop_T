@@ -5,7 +5,8 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
+
+from src.logic.external_python import external_python
 
 WORKER = Path(__file__).resolve().parents[2] / "tools" / "forecast_worker.py"
 
@@ -21,7 +22,7 @@ def invoke_model(mode, **data):
         raise ValueError("缺少模拟器预测工具或关卡包")
     if mode == "rehearse":
         path = (base / "packs" / "beacon-crossing.json").resolve(strict=True)
-    proc = subprocess.run([sys.executable, "-I", "-B", str(WORKER), str(base), str(path)],
+    proc = subprocess.run([external_python(), "-I", "-B", str(WORKER), str(base), str(path)],
                           input=json.dumps(dict(mode=mode, **data), allow_nan=False).encode(),
                           capture_output=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if proc.returncode:

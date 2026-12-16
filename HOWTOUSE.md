@@ -1,8 +1,14 @@
 # ArkLoop 使用说明
 
-ArkLoop 是面向《明日方舟》MuMu 模拟器 12 的作战时间轴录制、编辑与精确回放工具。
+## 把 ArkLoop 接给 AI
 
-当前版本只支持实时桌面流程：
+**完整解压后，直接把包含 ArkLoop.exe 的整个文件夹交给支持本机 MCP 的 AI。** 告诉它「帮我接入 ArkLoop，先做只读检查」。目录里的 README.md 和 AGENTS.md 会引导它读取 [ArkLoop-MCP.md](./ArkLoop-MCP.md)。
+
+也可以打开 `ArkLoop.exe`，点顶部 **MCP 接入说明**，选择 **复制给 AI** 或 **另存为 .md**。
+
+自动模式优先 PC，其次 MuMu 12。只有 PC 输入助手可能需要你确认 UAC。要随时停止 AI 操作，请点 **急停并撤权**。
+
+## 使用 MuMu 录制与回放
 
 ```text
 MuMu 实时画面与鼠标操作
@@ -58,7 +64,9 @@ ArkLoop 不再从费用条推断帧数。录制和回放必须连接一个持续
 ArkLoop.exe
 ```
 
-打包版本默认使用 CPU 头像识别，主程序中不包含体积较大的 Torch/CUDA。可直接点击主页面下方的 CPU/GPU 模式按钮尝试运行时切换。首次安装或修复 GPU 依赖时，运行同目录下的：
+默认使用 GPU 识别。应用内置 OpenCL，优先检测独立显卡，无法使用 GPU 时自动回退 CPU。一般无需安装额外依赖。可在「作战轴」下方查看或手动切换 CPU/GPU 模式，手动选择会保留。
+
+如需为录制识别额外安装 CUDA 版 PyTorch，才需要运行同目录下的可选安装器。
 
 ```text
 ArkLoopDependencyInstaller.exe
@@ -69,7 +77,7 @@ ArkLoopDependencyInstaller.exe
 - GPU 依赖保存在 `dependencies/gpu/site-packages`，不会写入系统 Python，也不会放到 C 盘缓存目录；安装程序使用无缓存下载方式，临时文件由系统安装流程在结束后清理。
 - 2.45 GB 的 Torch wheel 支持断线续传。下载中断时，已完成部分保存在 `dependencies/downloads/*.part`；重新运行安装器并选择 GPU 后会继续下载，安装成功后自动删除。
 - 安装完成后回到 ArkLoop，再次点击 CPU/GPU 模式按钮即可切换，无需重启。
-- GPU 依赖加载失败或 CUDA 不可用时，ArkLoop 会自动回退到 CPU 识别。
+- CUDA 不可用时会尝试 OpenCL，两者都不可用时自动回退 CPU。
 
 使用源码版本时运行：
 
@@ -327,10 +335,12 @@ ArkLoopDependencyInstaller.exe
 
 ### GPU 加速没有生效
 
+先检查显卡驱动是否支持 OpenCL，以及是否曾手动指定 CPU。以下步骤仅适用于可选 CUDA 组件。
+
 1. 先点击主页面的 CPU/GPU 模式按钮；若提示依赖缺失，运行 `ArkLoopDependencyInstaller.exe` 并选择“使用 GPU 加速”。
 2. 确认程序目录中存在 `dependencies/gpu/site-packages/torch`。
 3. 使用 `nvidia-smi` 检查 NVIDIA 驱动是否正常，并确认驱动支持 CUDA 12.1 运行库。
-4. 安装完成后再次点击 GPU 模式，检查日志中是否出现 `CUDA available`；出现 `CPU path` 时说明程序已安全回退到 CPU。
+4. 安装完成后再次点击 GPU 模式，检查日志中的 `AvatarMatcher:` 记录，确认当前使用的设备。
 
 CPU 模式不需要运行安装流程。选择“仅使用 CPU”后即使磁盘上保留旧 GPU 文件，主程序也不会加载它们。
 

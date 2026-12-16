@@ -77,6 +77,7 @@ def test_frozen_switch_to_gpu_opens_installer_when_dependencies_are_missing():
         tempfile.TemporaryDirectory() as directory,
         patch.object(arkloop_webview, "user_root", Path(directory)),
         patch.object(arkloop_webview.sys, "frozen", True, create=True),
+        patch.object(arkloop_webview, "AvatarMatcher", CpuOnlyMatcher),
         patch.object(api, "_launch_dependency_installer", return_value=True),
         patch.dict(os.environ, {ACCELERATION_ENV: "cpu"}, clear=False),
     ):

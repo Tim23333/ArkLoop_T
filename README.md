@@ -60,7 +60,8 @@ ArkLoop 将一次作战拆成带有绝对帧号的部署、技能和撤退动作
 ## 客户端和时间源
 
 - 启动后自动预览游戏，优先绑定 PC 国服，找不到 PC 客户端时尝试 MuMu 12。也可在设置中指定客户端。PC 使用 FramePool 捕获游戏客户区，合并同一安装目录的公告层。
-- 源码版默认开启本机 MCP。PC 启动时请求 Windows 输入助手的 UAC 确认，保留桌面急停。使用 `--no-mcp` 可只打开桌面端。PC 默认只向指定游戏窗口发消息。窗口在副屏可见且失焦时可用 `--pc-touch` 试用后台触控，不移动游戏窗口或系统指针。实测范围及限制见 [PC 后台触控](docs/mcp-pc.md#pc-后台触控实测)。
+- **v2.0.0 接入 AI**　将完整解压后的 ArkLoop 文件夹交给支持本机 MCP 的 AI，根目录的 `README.md` 与 `AGENTS.md` 会引导它读取接入说明。也可以打开 `ArkLoop.exe` → 顶部「MCP 接入说明」→「复制给 AI」或「另存为 .md」。也可把 [MCP 服务器说明](docs/ArkLoop-MCP.md) 和解压位置发给 AI。
+- 桌面端默认开启本机 MCP。PC 启动时请求 Windows 输入助手的 UAC 确认，保留桌面急停。使用 `--no-mcp` 可只打开桌面端。PC 默认只向指定游戏窗口发消息。窗口在副屏可见且失焦时可用 `--pc-touch` 试用后台触控，不移动游戏窗口或系统指针。实测范围及限制见 [PC 后台触控](docs/mcp-pc.md#pc-后台触控实测)。
 - [MCP 使用、实测和三项目对接](docs/mcp-pc.md) 记录工具列表、测试边界和配置。
 - 在微风的工具包 v4.1.0 中选择同一客户端，在运行设置中开启本地 WS 服务和对应采集。发布 battle 的 connected、clockSource、fixedFrame 和 gameTime。isPaused 可选，画面仍负责暂停确认。
 - 新配置默认连接 `ws://127.0.0.1:8765/v2/game`。已有配置保留原地址，可在设置中点「填入微风的工具包 v2 地址」再保存。非 v2 路径仍按旧版扁平消息处理。测试连接会立即保存地址。
@@ -90,7 +91,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-gpu.txt
 ```
 
-不安装 GPU 依赖时会使用 CPU 路径，不影响时间轴格式和功能。源码模式会自动检测当前虚拟环境中的 CUDA Torch；打包版则使用独立依赖目录，不会把 Torch 放进主程序。
+默认优先使用内置 OpenCL 做 GPU 头像匹配，驱动或设备不可用时自动回退 CPU。录制识别也可以使用可选 CUDA Torch。
 
 ### 3. 构建前端
 
@@ -239,13 +240,14 @@ Set-Location ui
 npm run build
 ```
 
-打包独立程序：
+打包 Windows 独立程序前，请先在项目虚拟环境安装主依赖和 MCP 依赖。
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-mcp.txt
 powershell -ExecutionPolicy Bypass -File build_arkloop.ps1
 ```
 
-该命令默认只重建 CPU 主程序，并保留 `dist\ArkLoop\dependencies` 中已安装的 GPU 依赖和现有安装器。完成全部构建与本地部署后，会自动生成可直接发布到 GitHub 的 `dist\ArkLoop-CPU.zip`。需要同时发布新版依赖安装器时使用：
+版本号取自 `ui/package.json`。默认构建支持 GPU 自动选择的主程序、stdio 服务端和 PC 输入助手，并保留 `dist\ArkLoop\dependencies` 中已安装的 GPU 依赖和现有安装器。完成全部构建与本地部署后，会自动生成可直接发布到 GitHub 的 `dist\ArkLoop-v2.0.0-Windows-x64.zip`。需要同时发布新版依赖安装器时使用：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build_arkloop.ps1 -BuildInstaller
@@ -253,9 +255,10 @@ powershell -ExecutionPolicy Bypass -File build_arkloop.ps1 -BuildInstaller
 
 输出目录：
 
-- `dist\ArkLoop\ArkLoop.exe`：默认 CPU 识别的主程序，不包含 Torch/CUDA。
+- `dist\ArkLoop\ArkLoop.exe`：优先 GPU、自动回退 CPU 的主程序，不包含 Torch/CUDA。
+- `dist\ArkLoop\ArkLoopMCP.exe` 由 AI 客户端以 stdio 方式启动，`ArkLoopInputHelper.exe` 由桌面按需启动。
 - `dist\ArkLoop\ArkLoopDependencyInstaller.exe`：可选依赖安装器。
-- `dist\ArkLoop-CPU.zip`：干净的 CPU 发布包；不包含本机 `dependencies`、日志、个人配置或个人时间轴。默认构建不包含旧依赖安装器，使用 `-BuildInstaller` 时会包含本次新构建的安装器。
+- `dist\ArkLoop-v2.0.0-Windows-x64.zip`：包含 OpenCL 和 AI 接入说明的 Windows x64 发布包；不包含本机 `dependencies`、日志、个人配置或个人时间轴。默认构建不包含旧依赖安装器，使用 `-BuildInstaller` 时会包含本次新构建的安装器。
 
 打包版用户首次运行依赖安装器时可以选择：
 
@@ -264,7 +267,7 @@ powershell -ExecutionPolicy Bypass -File build_arkloop.ps1 -BuildInstaller
 
 Torch wheel 下载到 `dependencies\downloads`，支持断线续传。网络中断时保留 `.part` 文件，下次运行安装器会从已有进度继续；安装成功后自动删除下载文件。
 
-主程序启动时读取 `dependencies\mode.json`。普通构建会把启动模式重置为 CPU，但不会删除已安装的 GPU 文件；可以在主页面点击 CPU/GPU 模式按钮进行运行时切换。GPU 安装缺失、损坏或 CUDA 不可用时会记录警告并回退到 CPU，不影响时间轴的其他功能。
+主程序默认优先 GPU，自动检测无需安装 Torch。构建和升级保留用户在 `dependencies\mode.json` 的明确选择，旧构建强制写入的 CPU 默认值会被识别为自动模式。
 
 ## 当前架构边界
 

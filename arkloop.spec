@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os, maa
 from PyInstaller.utils.hooks import (
-    collect_submodules,
+    collect_submodules, collect_data_files, copy_metadata, collect_delvewheel_libs_directory,
 )
 
 maa_pkg_dir = os.path.dirname(maa.__file__)
@@ -41,15 +41,20 @@ hiddenimports += [
 ]
 
 datas = [
+    ('docs/ArkLoop-MCP.md', 'docs'),
+    ('ui/package.json',     'ui'),
     ('ui/dist',             'ui/dist'),
     ('resource',            'resource'),
     ('hook',                'hook'),
     ('config.example.json', '.'),
     ('src/maa/nodes',                  'src/maa/nodes'),    # MAA pipeline + OCR model weights
     ('src/maa/prts_plus_override.json', 'src/maa'),         # project-specific ROI overrides
-] + maa_datas
-binaries = []
+] + maa_datas + collect_data_files('pyopencl', includes=['cl/**']) + copy_metadata('pyopencl') + copy_metadata('pytools')
+datas, binaries = collect_delvewheel_libs_directory('pyopencl', datas=datas)
 runtime_hooks = []
+
+import runpy
+windows_version = runpy.run_path("tools/windows_version.py")["windows_version"]
 
 a = Analysis(
     ['scripts/arkloop_webview.py'],
@@ -70,6 +75,7 @@ exe = EXE(
     pyz, a.scripts, [],
     exclude_binaries=True,
     name='ArkLoop',
+    version=windows_version('ArkLoop'),
     icon='icon.ico',
     debug=False,
     bootloader_ignore_signals=False,
@@ -82,8 +88,30 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
 )
+# Keep stdio separate from the windowed desktop and isolate the UAC helper.
+# Each executable has its own Python graph but shares the onedir runtime.
+def companion(script, name, *, console=False, datas=None, hiddenimports=None):
+    graph = Analysis(
+        [script], pathex=['.'], datas=datas or [], hiddenimports=hiddenimports or [],
+        excludes=['torch', 'webview', 'numpy', 'maa', 'cv2', 'ark_emulator'],
+    )
+    binary = EXE(
+        PYZ(graph.pure), graph.scripts, [], exclude_binaries=True,
+        name=name, version=windows_version(name), icon='icon.ico', console=console, upx=False,
+    )
+    return binary, graph.binaries, graph.datas
+
+
+mcp = companion(
+    'scripts/arkloop_mcp.py', 'ArkLoopMCP', console=True,
+    datas=copy_metadata('mcp') + collect_data_files('jsonschema_specifications')
+          + [('tools/forecast_worker.py', 'tools')],
+    hiddenimports=['anyio._backends._asyncio'],
+)
+helper = companion('scripts/pc_message_helper.py', 'ArkLoopInputHelper')
+
 coll = COLLECT(
-    exe, a.binaries, a.datas,
+    exe, a.binaries, a.datas, *mcp, *helper,
     strip=False,
     upx=False,
     upx_exclude=[],
@@ -95,6 +123,10 @@ coll = COLLECT(
 # be copied separately after COLLECT.
 import shutil as _shutil
 _dist_root = os.path.join(DISTPATH, 'ArkLoop')
+_shutil.copy('docs/ArkLoop-MCP.md', _dist_root)
+# Only ship runtime instructions here. The repository AGENTS.md is for developers.
+for _name in ('README.md', 'AGENTS.md'):
+    _shutil.copy('docs/package-entry.md', os.path.join(_dist_root, _name))
 for _f in ['list_mumu_windows.cmd', 'HOWTOUSE.md', 'PRTS+键鼠方案示例.json']:
     if os.path.isfile(_f):
         _shutil.copy(_f, os.path.join(_dist_root, _f))

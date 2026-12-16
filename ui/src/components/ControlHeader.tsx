@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import type { ControlStatus } from '../types/runtime'
+import { version } from '../../package.json'
+import type { PyWebviewApi } from '../hooks/useBackend'
+import { McpGuide } from './McpGuide'
 import { Settings } from './Icons'
 
 interface Props {
+  api?: PyWebviewApi
   live: boolean
   onSwitch: (live: boolean) => void
   onSettings: () => void
@@ -12,7 +16,7 @@ interface Props {
   onToggle: (input: string) => void
 }
 
-export function ControlHeader({ live, onSwitch, onSettings, manual, control, changing, onToggle }: Props) {
+export function ControlHeader({ api, live, onSwitch, onSettings, manual, control, changing, onToggle }: Props) {
   const [input, setInput] = useState('touch')
   const pc = control?.client === 'pc'
   return (
@@ -21,7 +25,7 @@ export function ControlHeader({ live, onSwitch, onSettings, manual, control, cha
         <svg viewBox="0 0 32 32" width="27" height="27" fill="currentColor" aria-hidden="true">
           <path d="M2 27 14 5h5L7 27zm9 0 5.5-10 3 5.5-2.5 4.5zm10-19 10 19h-6l-7-13z" />
         </svg>
-        ArkLoop
+        ArkLoop <small>v{version}</small>
       </div>
       <nav aria-label="工作区">
         <button aria-pressed={live} onClick={() => onSwitch(true)}>实时控制</button>
@@ -29,6 +33,7 @@ export function ControlHeader({ live, onSwitch, onSettings, manual, control, cha
       </nav>
       <div className="control-connections">
         {control && <>
+          {live && control.avatar_mode && <span title="当前头像识别模式">{control.avatar_mode.toUpperCase()} 识别</span>}
           <span>{pc ? 'PC 国服' : 'MuMu 12'}</span>
           {control.enabled ? (
             <>
@@ -48,6 +53,7 @@ export function ControlHeader({ live, onSwitch, onSettings, manual, control, cha
           )}
         </>}
       </div>
+      <McpGuide api={api} onStop={control?.enabled ? () => onToggle(input) : undefined} changing={changing} />
       <button className="control-settings" title="设置" aria-label="设置" onClick={onSettings}>
         <Settings className="w-[17px] h-[17px]" />
       </button>

@@ -9,6 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
+from src.cache import process_avatar
 from src.config import DebugConfig
 from recorder.action_recognizer import (
     ActionRecognizer,
@@ -34,6 +35,13 @@ class ActionRecognizerTests(unittest.TestCase):
             "view": [[0.0, -4.81, -7.76], [0.0, -4.81, -7.76]],
         }
         self.dummy_frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+
+    def test_avatar_templates_in_unicode_installation_directory(self):
+        source = next((Path(__file__).resolve().parents[1] / "resource/avatar").glob("*.png"))
+        with tempfile.TemporaryDirectory() as directory:
+            local = Path(directory) / "方舟 头像.png"
+            local.write_bytes(source.read_bytes())
+            np.testing.assert_array_equal(process_avatar(str(source)), process_avatar(str(local)))
 
     def tearDown(self):
         DebugConfig.SAVE_RECOGNITION_WARNINGS = self._orig_save_warnings

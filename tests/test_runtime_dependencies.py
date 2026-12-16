@@ -26,13 +26,21 @@ class RuntimeDependenciesTests(unittest.TestCase):
             self.assertFalse(matcher._try_init_gpu())
             self.assertIsNone(matcher._torch)
 
-    def test_frozen_app_defaults_to_cpu_without_mode_file(self):
+    def test_frozen_app_defaults_to_auto_without_mode_file(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=False):
             state = configure_optional_dependencies(Path(directory), frozen=True)
-            self.assertEqual(os.environ[ACCELERATION_ENV], "cpu")
-
-        self.assertEqual(state.mode, "cpu")
+            self.assertEqual(os.environ[ACCELERATION_ENV], "auto")
+        self.assertEqual(state.mode, "auto")
         self.assertTrue(state.configured)
+
+    def test_old_build_default_is_ignored_but_explicit_cpu_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ):
+            root = Path(directory)
+            write_dependency_mode(root, "cpu", source="build")
+            self.assertEqual(configure_optional_dependencies(root, frozen=True).mode, "auto")
+            write_dependency_mode(root, "cpu", runtime_switch=True)
+            self.assertEqual(configure_optional_dependencies(root, frozen=True).mode, "cpu")
+            self.assertEqual(os.environ[ACCELERATION_ENV], "cpu")
 
     def test_source_run_defaults_to_auto(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=False):
@@ -57,15 +65,15 @@ class RuntimeDependenciesTests(unittest.TestCase):
             self.assertTrue(path.is_file())
             self.assertEqual(read_dependency_mode(root), "gpu")
 
-    def test_gpu_mode_without_package_falls_back_to_cpu(self):
+    def test_gpu_mode_without_torch_still_allows_opencl(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=False):
             root = Path(directory)
             write_dependency_mode(root, "gpu")
             state = configure_optional_dependencies(root, frozen=True)
-            self.assertEqual(os.environ[ACCELERATION_ENV], "cpu")
+            self.assertEqual(os.environ[ACCELERATION_ENV], "gpu")
 
         self.assertEqual(state.mode, "gpu")
-        self.assertFalse(state.configured)
+        self.assertTrue(state.configured)
 
     def test_gpu_mode_adds_external_package_and_dll_directories(self):
         with tempfile.TemporaryDirectory() as directory:

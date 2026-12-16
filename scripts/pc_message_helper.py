@@ -1,4 +1,4 @@
-"""Optional UAC helper. Run with isolated Python (-I -S), no third-party imports.
+"""Optional UAC helper. Frozen companion or isolated Python (-I -S), no third-party imports.
 
 Accepts client-area gestures and designated battle shortcuts. Touch is opt-in.
 Only the bound game client area can be printed. No desktop capture, process writes or cursor control.
@@ -94,8 +94,11 @@ def main(parent, target, nonce, touch_enabled=False):
     hwnd, process, game_path = bind(target)
     touch = None
     if touch_enabled:
-        import runpy
-        fixed_touch = runpy.run_path(str(Path(__file__).with_name("pc_touch.py")))["FixedTouch"]
+        if getattr(sys, "frozen", False):
+            from scripts.pc_touch import FixedTouch as fixed_touch
+        else:
+            import runpy
+            fixed_touch = runpy.run_path(str(Path(__file__).with_name("pc_touch.py")))["FixedTouch"]
     # No foreground activation. A minimized game is left alone until the
     # user restores it.
     name = r"\\.\pipe\ArkLoop.input." + uuid.UUID(nonce).hex
@@ -222,4 +225,6 @@ def main(parent, target, nonce, touch_enabled=False):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 4 or sys.argv[4:] not in ([], ["--touch"]):
+        sys.exit(2)
     main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4:] == ["--touch"])

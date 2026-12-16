@@ -18,10 +18,19 @@ import win32security
 from src.desktop.control_pipe import _USER
 
 
+def helper_command():
+    if getattr(sys, "frozen", False):
+        helper = Path(sys.executable).with_name("ArkLoopInputHelper.exe")
+        if not helper.is_file():
+            raise RuntimeError("缺少 ArkLoopInputHelper.exe，请完整解压 ArkLoop 发布包")
+        return str(helper), []
+    script = Path(__file__).resolve().parents[2] / "scripts" / "pc_message_helper.py"
+    return sys._base_executable, ["-I", "-S", str(script)]
+
+
 class MessageHelper:
     def __init__(self, hwnd, touch=False):
-        if getattr(sys, "frozen", False):
-            raise RuntimeError("当前输入助手请使用源码版 ArkLoop 运行")
+        program, prefix = helper_command()
         self._io = threading.Lock()
         self.touch = touch
         self.hwnd = hwnd
@@ -33,11 +42,11 @@ class MessageHelper:
         self.pipe = win32pipe.CreateNamedPipe(
             rf"\\.\pipe\ArkLoop.input.{token}", win32pipe.PIPE_ACCESS_DUPLEX | 0x80000,
             win32pipe.PIPE_TYPE_BYTE | 8, 1, 512, 65536, 1000, security)
-        script = Path(__file__).resolve().parents[2] / "scripts" / "pc_message_helper.py"
-        args = subprocess.list2cmdline(["-I", "-S", str(script), str(os.getpid()), str(self.pid), token] + (["--touch"] if touch else []))
+        args = subprocess.list2cmdline(prefix + [str(os.getpid()), str(self.pid), token]
+                                       + (["--touch"] if touch else []))
         launch = ctypes.windll.shell32.ShellExecuteW
         launch.restype = ctypes.c_void_p
-        result = launch(None, "runas", sys._base_executable, args, None, 0)
+        result = launch(None, "runas", program, args, None, 0)
         if not result or result <= 32:
             self.close()
             raise RuntimeError("Windows 未批准输入助手启动")

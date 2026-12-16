@@ -5,7 +5,6 @@ import glob
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
-from pathlib import Path
 from typing import List, Dict, Any, Callable
 
 from src.logger import logger
@@ -176,9 +175,14 @@ def _resolve_metadata_path(filename: str) -> str:
     raise FileNotFoundError(f"{filename} not found in resource/ or new_resource/")
 
 
+def read_avatar_image(path: str) -> np.ndarray | None:
+    # Windows OpenCV imread can fail on non-ASCII installation paths.
+    data = Path(path).read_bytes()
+    return cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_GRAYSCALE) if data else None
+
+
 def process_avatar(path: str) -> np.ndarray:
-    # Note: This may cause problem since the img is in RGBA format, but since we are cropping it, it should be fine
-    avatar = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    avatar = read_avatar_image(path)
     if avatar is None:
         raise FileNotFoundError(f"Image file {path} could not be loaded")
     avatar = cv2.resize(avatar, imgconfig.AVATAR_STANDARD_SIZE)

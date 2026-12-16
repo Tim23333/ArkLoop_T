@@ -36,12 +36,24 @@ $py = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { throw ".venv not found at $py" }
 $totalSteps = if ($BuildInstaller) { 5 } else { 4 }
 
+$version = (Get-Content -LiteralPath (Join-Path $root 'ui\package.json') -Raw | ConvertFrom-Json).version
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a numeric x.y.z release version.' }
+& $py -c "from mcp.server.fastmcp import FastMCP"
+if ($LASTEXITCODE -ne 0) { throw 'Install requirements-mcp.txt before packaging.' }
+
 # 1. Build frontend
 Write-Host "[1/$totalSteps] Building frontend (ui)..." -ForegroundColor Cyan
 Push-Location (Join-Path $root 'ui')
-if (-not (Test-Path 'node_modules')) { npm install }
-npm run build
-Pop-Location
+try {
+    if (-not (Test-Path 'node_modules')) {
+        npm ci
+        if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+    }
+    npm run build
+    if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+} finally {
+    Pop-Location
+}
 if (-not (Test-Path (Join-Path $root 'ui\dist\index.html'))) {
     throw 'ui/dist/index.html missing after npm run build'
 }
@@ -54,17 +66,23 @@ if (-not (Test-Path (Join-Path $root 'icon.ico'))) {
 
 # 3. Run PyInstaller
 $mainStep = "[3/$totalSteps]"
-Write-Host "$mainStep Building CPU-only ArkLoop..." -ForegroundColor Cyan
+Write-Host "$mainStep Building GPU-first ArkLoop..." -ForegroundColor Cyan
 & $py -m PyInstaller arkloop.spec --clean --noconfirm --distpath $packageDist --workpath $mainWork
 if ($LASTEXITCODE -ne 0) {
     throw "ArkLoop PyInstaller build failed with exit code $LASTEXITCODE."
 }
 
 $stagedDist = Join-Path $packageDist 'ArkLoop'
-$stagedOut = Join-Path $stagedDist 'ArkLoop.exe'
-if (-not (Test-Path $stagedOut)) {
-    throw 'Build finished but ArkLoop.exe not found.'
+foreach ($name in 'ArkLoop.exe', 'ArkLoopMCP.exe', 'ArkLoopInputHelper.exe') {
+    $binary = Get-Item -LiteralPath (Join-Path $stagedDist $name)
+    if ($binary.VersionInfo.ProductVersion -ne $version) { throw "Unexpected version for $name" }
 }
+if (-not (Test-Path -LiteralPath (Join-Path $stagedDist 'ArkLoop-MCP.md'))) {
+    throw 'MCP guide missing from package.'
+}
+
+& $py -B tools/check_mcp_package.py $stagedDist
+if ($LASTEXITCODE -ne 0) { throw 'Packaged MCP smoke test failed.' }
 
 if ($BuildInstaller) {
     # The installer contains pip, but never Torch itself. Build it only for an
@@ -122,30 +140,15 @@ Get-ChildItem -LiteralPath (Join-Path $stagedDist 'timelines') -File -ErrorActio
     }
 }
 
-# Every freshly built main app starts in CPU mode. Keep the already-installed
-# GPU files so the user can switch back to them from the main page instantly.
-$dependencyDir = Join-Path $distDir 'dependencies'
-New-Item -ItemType Directory -Force -Path $dependencyDir | Out-Null
-$modePayload = [ordered]@{
-    mode = 'cpu'
-    updated_at = [DateTime]::UtcNow.ToString('o')
-    source = 'build'
-} | ConvertTo-Json
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText(
-    (Join-Path $dependencyDir 'mode.json'),
-    $modePayload + [Environment]::NewLine,
-    $utf8NoBom
-)
-
+# Auto-detect GPU by default. Preserve explicit CPU/GPU settings on upgrade.
 # Build the GitHub release archive from this run's clean PyInstaller staging
 # directory. Never archive dist\ArkLoop directly: that directory intentionally
 # preserves local GPU dependencies, logs, config and timelines across rebuilds.
 $archiveStep = if ($BuildInstaller) { 5 } else { 4 }
-Write-Host "[$archiveStep/$totalSteps] Creating CPU release ZIP..." -ForegroundColor Cyan
+Write-Host "[$archiveStep/$totalSteps] Creating Windows release ZIP..." -ForegroundColor Cyan
 $releaseStageParent = Join-Path $packageRoot 'release'
 $releaseStage = Join-Path $releaseStageParent 'ArkLoop'
-$releaseZip = Join-Path $root 'dist\ArkLoop-CPU.zip'
+$releaseZip = Join-Path $root "dist\ArkLoop-v$version-Windows-x64.zip"
 
 if (Test-Path -LiteralPath $releaseStageParent) {
     Remove-Item -LiteralPath $releaseStageParent -Recurse -Force
@@ -153,8 +156,7 @@ if (Test-Path -LiteralPath $releaseStageParent) {
 New-Item -ItemType Directory -Force -Path $releaseStageParent | Out-Null
 Copy-Item -LiteralPath $stagedDist -Destination $releaseStage -Recurse -Force
 
-# A frozen build defaults to CPU when dependencies/ is absent. Remove the
-# directory defensively so a release can never inherit the builder's CUDA files.
+# Do not include local acceleration settings or external CUDA files.
 $releaseDependencies = Join-Path $releaseStage 'dependencies'
 if (Test-Path -LiteralPath $releaseDependencies) {
     Remove-Item -LiteralPath $releaseDependencies -Recurse -Force
@@ -200,14 +202,16 @@ finally {
     $zipStream.Dispose()
 }
 if (-not (Test-Path -LiteralPath $releaseZip) -or (Get-Item -LiteralPath $releaseZip).Length -le 0) {
-    throw 'CPU release ZIP was not created correctly.'
+    throw 'Windows release ZIP was not created correctly.'
 }
 
+$digest = (Get-FileHash -LiteralPath $releaseZip -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -LiteralPath "$releaseZip.sha256" -Value "$digest  $(Split-Path -Leaf $releaseZip)" -Encoding ASCII
 $out = Join-Path $distDir 'ArkLoop.exe'
 $installerOut = Join-Path $distDir 'ArkLoopDependencyInstaller.exe'
 Write-Host "Build OK: $out" -ForegroundColor Green
-Write-Host "CPU release ZIP: $releaseZip" -ForegroundColor Green
-Write-Host "Runtime mode reset to CPU; GPU dependency files were preserved." -ForegroundColor Green
+Write-Host "Windows release ZIP: $releaseZip" -ForegroundColor Green
+Write-Host "Automatic GPU selection with CPU fallback. Existing user settings preserved." -ForegroundColor Green
 if (Test-Path -LiteralPath $installerOut) {
     Write-Host "Dependency installer: $installerOut" -ForegroundColor Green
 }

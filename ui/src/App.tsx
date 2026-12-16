@@ -79,6 +79,10 @@ export default function App() {
   const [runtimeMode, setRuntimeMode] = useState<'cpu' | 'gpu' | null>(null)
   const [isSwitchingRuntimeMode, setIsSwitchingRuntimeMode] = useState(false)
   const [runtimeModeFeedback, setRuntimeModeFeedback] = useState<{ message: string; error: boolean } | null>(null)
+  useEffect(() => {
+    if (control?.avatar_mode && !isSwitchingRuntimeMode) setRuntimeMode(control.avatar_mode)
+  }, [control?.avatar_mode])
+
   const didInit = useRef(false)
 
   useEffect(() => {
@@ -748,7 +752,7 @@ export default function App() {
 
   return (
     <div className={'w-full h-full bg-root flex flex-col overflow-hidden' + (live ? '' : ' min-w-[946px]')}>
-      <ControlHeader live={live} onSwitch={setLive} onSettings={() => setShowSettings(true)}
+      <ControlHeader api={api} live={live} onSwitch={setLive} onSettings={() => setShowSettings(true)}
         control={control} changing={changing} manual={isPlaying || isRecording} onToggle={toggle} />
       {error && <div className="shrink-0 text-xs text-red-300 bg-red-950 px-4 py-1 truncate" title={error}>{error}</div>}
       {live ? (

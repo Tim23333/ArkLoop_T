@@ -6,10 +6,16 @@ from typing import Annotated, Any, Literal
 
 import anyio
 from mcp.server.fastmcp import FastMCP
+from mcp.server.stdio import stdio_server
 from mcp.types import CallToolResult, ImageContent, TextContent, ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if getattr(sys, "frozen", False):
+    ROOT = Path(sys._MEIPASS)
+else:
+    ROOT = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(ROOT))
+
 from src.desktop.control_pipe import request
 from src.runtime.decision import Decisions, context, review_ticket
 from src.logic.forecast_bridge import invoke_model
@@ -25,6 +31,7 @@ server = FastMCP("ArkLoop", instructions=(
     "1280x720 game canvas, even when looking at a region. Inspect the returned image "
     "to verify the effect. Never repeat uncertain inputs blindly. game.stop revokes control."
 ))
+server._mcp_server.version = json.loads((ROOT / "ui" / "package.json").read_bytes())["version"]
 READ = ToolAnnotations(readOnlyHint=True)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=True)
 X = Annotated[int, Field(strict=True, ge=0, lt=1280)]
@@ -299,5 +306,15 @@ async def simulate(stage_id: str, seed: int, history: list[int], alternatives: l
     return await anyio.to_thread.run_sync(compare, stage_id, seed, history, alternatives, ticks)
 
 
+async def run_stdio():
+    # PyInstaller flushes the original stdout on exit. Let the SDK borrow
+    # the streams instead of wrapping (and closing) their binary buffers.
+    sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    sys.stdout.reconfigure(encoding="utf-8")
+    async with stdio_server(anyio.wrap_file(sys.stdin), anyio.wrap_file(sys.stdout)) as streams:
+        protocol = server._mcp_server
+        await protocol.run(*streams, protocol.create_initialization_options())
+
+
 if __name__ == "__main__":
-    server.run(transport="stdio")
+    anyio.run(run_stdio)

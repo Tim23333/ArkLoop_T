@@ -169,7 +169,7 @@ class DependencyInstallerTests(unittest.TestCase):
             result = reuse_installed_gpu_dependencies(root)
 
             self.assertFalse(result.ok)
-            self.assertEqual(read_dependency_mode(root), "cpu")
+            self.assertEqual(read_dependency_mode(root), "auto")
 
     def test_failed_gpu_install_keeps_previous_environment_and_mode(self):
         with tempfile.TemporaryDirectory() as directory:

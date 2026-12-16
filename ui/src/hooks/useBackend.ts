@@ -74,6 +74,8 @@ export interface ResourceSyncStatus {
 
 export interface PyWebviewApi {
   preview_frame: () => Promise<{ client: 'pc' | 'mumu'; image?: string; error?: string; hold?: boolean }>
+  get_mcp_guide: () => Promise<string>
+  save_mcp_guide: () => Promise<boolean>
   mcp_status: () => Promise<ControlStatus>
   runtime_state: () => Promise<RuntimeState>
   runtime_command: (command: string, args: Record<string, unknown>) => Promise<Command>

@@ -1,5 +1,4 @@
-import cv2
-
+from src.logic.avatar_gpu import match_avatar
 from src.cache import get_avatars, replace_avatar
 from src.logic.action import Action
 from src.logic.locate_avatar_fallback import locate_avatar_fallback
@@ -18,8 +17,7 @@ def locate_avatar(action: Action) -> None:
 
     max_val, max_pos, max_avatar = 0, None, None
     for avatar in avatars:
-        matched = cv2.matchTemplate(oper_area_img, avatar, cv2.TM_CCOEFF_NORMED)
-        _, val, _, pos = cv2.minMaxLoc(matched)
+        val, pos = match_avatar(oper_area_img, avatar)
         if val > max_val:
             max_val, max_pos, max_avatar = val, pos, avatar
     

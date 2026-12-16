@@ -106,6 +106,7 @@ optional_dependency_state = configure_optional_dependencies(
 
 from recorder.backend import ActionBackend, write_axis_json
 from recorder.action_recognizer import AvatarMatcher
+from src.desktop.mcp_guide import render_guide
 from src.desktop.config_service import ConfigService
 from src.desktop.game_control import GameControl
 from src import game_client
@@ -198,7 +199,10 @@ class ArkLoopApi:
             return {"client": target, "error": str(exc)}
 
     def runtime_state(self):
-        return self._control.session.state()
+        state = self._control.session.state()
+        if self._cached_matcher is not None:
+            state["avatar_mode"] = self._effective_acceleration_mode()
+        return state
 
     def runtime_command(self, command, args):
         from src.runtime.session import WRITES
@@ -206,8 +210,27 @@ class ArkLoopApi:
             raise ValueError("不支持的战斗命令")
         return self._control.dispatch(command, **args)
 
+    def get_mcp_guide(self) -> str:
+        return render_guide(project_root)
+
+    def save_mcp_guide(self) -> bool:
+        result = self.window.create_file_dialog(
+            webview.SAVE_DIALOG, save_filename="ArkLoop-MCP.md",
+            file_types=("Markdown (*.md)",),
+        )
+        if not result:
+            return False
+        path = Path(result if isinstance(result, str) else result[0])
+        if path.suffix.lower() != ".md":
+            raise ValueError("请将说明保存为 .md 文件")
+        path.write_text(self.get_mcp_guide(), encoding="utf-8")
+        return True
+
     def mcp_status(self):
-        return self._control.status()
+        status = self._control.status()
+        if self._cached_matcher is not None:
+            status["avatar_mode"] = self._effective_acceleration_mode()
+        return status
 
     def set_mcp_control(self, enabled: bool, mode: str = "post", helper: bool = False):
         with self._ownership:
@@ -523,19 +546,7 @@ class ArkLoopApi:
                     user_root,
                     frozen=bool(getattr(sys, "frozen", False)),
                 )
-                if not dependency_state.configured:
-                    installer_started = self._launch_dependency_installer()
-                    message = (
-                        "未安装 GPU 依赖，已打开依赖安装程序。安装完成后请再次点击 GPU 模式。"
-                        if installer_started
-                        else "未安装 GPU 依赖，且未找到 ArkLoopDependencyInstaller.exe。"
-                    )
-                    return {
-                        "ok": False,
-                        "mode": current_mode,
-                        "installer_started": installer_started,
-                        "error": message,
-                    }
+                os.environ[ACCELERATION_ENV] = "gpu"
             else:
                 os.environ[ACCELERATION_ENV] = "cpu"
 
@@ -546,7 +557,11 @@ class ArkLoopApi:
                 candidate._templates = previous_templates
             avatar_count = candidate.prewarm()
             if requested_mode == "gpu" and not bool(candidate._gpu_ready):
-                raise RuntimeError("PyTorch 已加载，但 CUDA 当前不可用")
+                if not dependency_state.configured and self._launch_dependency_installer():
+                    os.environ[ACCELERATION_ENV] = previous_env or "auto"
+                    return {"ok": False, "mode": current_mode, "installer_started": True,
+                            "error": "OpenCL 不可用，已打开可选 CUDA 依赖安装程序。"}
+                raise RuntimeError("未找到可用的 OpenCL 或 CUDA GPU，继续使用 CPU")
 
             write_dependency_mode(
                 user_root,
